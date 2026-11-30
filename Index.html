@@ -7,729 +7,371 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef4ff', 100: '#dae6ff', 200: '#bcd3ff', 300: '#8eb6ff',
+              400: '#598eff', 500: '#3568ff', 600: '#1f47f5', 700: '#1a35e1',
+              800: '#1c2fb6', 900: '#1d2f8f',
+            },
+          },
+          animation: {
+            'fade-in': 'fadeIn .35s ease-out',
+            'slide-down': 'slideDown .3s ease-out',
+            'pop': 'pop .25s ease-out',
+          },
+          keyframes: {
+            fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+            slideDown: { '0%': { opacity: '0', transform: 'translateY(-8px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+            pop: { '0%': { transform: 'scale(.95)' }, '100%': { transform: 'scale(1)' } },
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+    /* Fundo com gradiente sutil */
+    body {
+      background:
+        radial-gradient(1200px 600px at 0% -10%, rgba(99, 102, 241, .08), transparent 60%),
+        radial-gradient(1000px 500px at 100% 0%, rgba(20, 184, 166, .07), transparent 55%),
+        #f8fafc;
+    }
+
+    /* Scrollbar refinado */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; border: 2px solid #f8fafc; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Foco visível para acessibilidade */
+    :focus-visible { outline: 2px solid #3568ff; outline-offset: 2px; border-radius: 8px; }
+
+    /* Tab underline animado */
+    .tab-btn { position: relative; transition: color .2s ease; }
+    .tab-btn::after {
+      content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px;
+      height: 2px; border-radius: 2px; background: #3568ff;
+      transform: scaleX(0); transform-origin: center; transition: transform .25s ease;
+    }
+    .tab-btn.active::after { transform: scaleX(1); }
+    .tab-btn.active { color: #1f47f5; }
+
+    /* Upload drag-and-drop */
+    .dropzone.dragover {
+      border-color: #3568ff !important;
+      background: #eef4ff !important;
+      transform: scale(1.01);
+    }
+
+    /* Reduz movimento para quem prefere */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+    }
+
+    /* Números tabulares nos KPIs */
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    /* Toast */
+    .toast { animation: slideDown .3s ease-out; }
+
+    /* Chip de status */
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .01em; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="text-slate-800 min-h-screen flex flex-col">
 
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-      <div>
-        <h1 class="text-xl font-bold text-slate-900 flex items-center gap-2">
-          <span class="inline-block w-3 h-3 rounded-full bg-emerald-500"></span>
-          Validador e Consolidador Escolar
-        </h1>
-        <p class="text-sm text-slate-500">Importação e consolidação de planilhas CSV, PDF, Matriz BI e Relatório de Presença</p>
+  <!-- ============ HEADER ============ -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="relative">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-brand-500/25">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-white"></span>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900 tracking-tight">Validador e Consolidador Escolar</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Importe, valide e consolide notas e frequência em segundos</p>
+        </div>
       </div>
-      <div class="flex flex-wrap gap-2">
-        <button id="btnExportCsv" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium rounded-xl transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed" disabled>
-          Exportar CSV Simples
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <button id="btnExportCsv" class="group flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-slate-900">
+          <svg class="w-4 h-4 transition group-hover:translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>
+          </svg>
+          Exportar CSV
         </button>
-        <button id="btnClearAll" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-medium rounded-xl border border-rose-200 transition">
-          Limpar Memória
+        <button id="btnClearAll" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-rose-50 text-rose-600 hover:text-rose-700 text-sm font-semibold rounded-xl border border-rose-200 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+          </svg>
+          Limpar
         </button>
       </div>
     </div>
   </header>
 
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
-    <div id="feedbackBox" class="hidden rounded-2xl p-4 border text-sm font-medium transition-all"></div>
 
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col gap-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <label for="rawInput" class="font-semibold text-slate-800 text-base">
-            1. Importe um arquivo (.csv / .pdf) ou cole os dados
-          </label>
+    <!-- Toast de feedback -->
+    <div id="feedbackBox" role="alert" aria-live="polite"
+      class="hidden fixed top-20 right-4 sm:right-6 z-40 max-w-sm rounded-2xl p-4 border shadow-xl backdrop-blur-md toast flex items-start gap-3"></div>
+
+    <!-- ============ GRID SUPERIOR ============ -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Coluna Esquerda: Entrada -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col gap-5">
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center text-xs font-bold">1</div>
+            <div>
+              <h2 class="font-semibold text-slate-900 text-sm">Importar dados</h2>
+              <p class="text-[11px] text-slate-500">CSV, TSV, TXT, PDF ou colagem direta</p>
+            </div>
+          </div>
           <div class="flex flex-wrap gap-1.5">
-            <button data-sample="bi" class="sample-btn px-3 py-1.5 text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition">
-              Exemplo BI (Trimestres)
+            <button data-sample="bi" class="sample-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg border border-indigo-100 transition">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              BI
             </button>
-            <button data-sample="presence" class="sample-btn px-3 py-1.5 text-xs font-medium bg-teal-50 text-teal-700 hover:bg-teal-100 rounded-lg border border-teal-200 transition">
-              Exemplo Presença (CGM)
+            <button data-sample="presence" class="sample-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold bg-teal-50 text-teal-700 hover:bg-teal-100 rounded-lg border border-teal-100 transition">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              Presença
             </button>
-            <button data-sample="simple" class="sample-btn px-3 py-1.5 text-xs font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-lg border border-amber-200 transition">
-              Exemplo Simples (Aulas/Faltas)
+            <button data-sample="simple" class="sample-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-lg border border-amber-100 transition">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
+              Simples
             </button>
           </div>
         </div>
 
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 rounded-xl bg-slate-100/80 border border-dashed border-slate-300">
-          <div class="flex items-center gap-3 min-w-0">
-            <label for="fileUpload" class="cursor-pointer shrink-0 px-4 py-2 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold rounded-lg border border-slate-300 shadow-sm transition">
-              Escolher Arquivo
-            </label>
-            <input id="fileUpload" type="file" accept=".csv,.tsv,.txt,.pdf,text/csv,application/pdf" class="hidden" />
-            <span id="fileNameDisplay" class="text-xs text-slate-500 truncate">Nenhum arquivo selecionado (.csv, .tsv, .txt ou .pdf)</span>
+        <!-- Dropzone -->
+        <div id="dropzone" class="dropzone group relative flex flex-col items-center justify-center text-center p-5 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/50 hover:border-brand-400 hover:bg-brand-50/40 transition-all cursor-pointer">
+          <input id="fileUpload" type="file" accept=".csv,.tsv,.txt,.pdf,text/csv,application/pdf" class="hidden" />
+          <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center mb-2 group-hover:scale-110 group-hover:border-brand-300 transition-transform shadow-sm">
+            <svg class="w-5 h-5 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/>
+            </svg>
           </div>
-          <span id="fileLoadingBadge" class="hidden text-xs font-semibold text-indigo-600 animate-pulse shrink-0">Lendo PDF...</span>
+          <p class="text-xs font-semibold text-slate-700">Arraste um arquivo ou <span class="text-brand-600 underline underline-offset-2">clique para escolher</span></p>
+          <p id="fileNameDisplay" class="text-[11px] text-slate-400 mt-0.5 truncate max-w-full">Nenhum arquivo selecionado</p>
+          <span id="fileLoadingBadge" class="hidden absolute top-2 right-2 inline-flex items-center gap-1.5 text-[10px] font-semibold text-brand-600 bg-white px-2 py-1 rounded-full border border-brand-100 shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse"></span> Lendo PDF...
+          </span>
         </div>
 
-        <textarea id="rawInput" rows="8"
-          placeholder="Cole aqui o conteúdo copiado do Excel/Calc ou selecione um arquivo acima..."
-          class="w-full rounded-xl border border-slate-300 p-3.5 font-mono text-xs sm:text-sm text-slate-700 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition bg-slate-50/50"></textarea>
+        <!-- Textarea -->
+        <div class="relative">
+          <div class="absolute top-2.5 right-2.5 flex items-center gap-1 px-2 py-1 rounded-md bg-slate-100 text-[10px] font-medium text-slate-500 pointer-events-none">
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg>
+            dados
+          </div>
+          <textarea id="rawInput" rows="8"
+            placeholder="Cole aqui o conteúdo copiado do Excel/Calc ou selecione um arquivo acima..."
+            class="w-full rounded-xl border border-slate-300 p-3.5 pr-16 font-mono text-xs sm:text-sm text-slate-700 focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 outline-none transition bg-slate-50/50 resize-y placeholder:text-slate-400 placeholder:font-sans"></textarea>
+        </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-          <button id="btnParseBI" class="p-3 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
-            Importar Matriz BI
+        <!-- Botões de importação -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button id="btnParseBI" class="group inline-flex items-center justify-center gap-2 p-3 bg-gradient-to-b from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white text-sm font-semibold rounded-xl shadow-sm hover:shadow-md transition-all active:scale-[.98]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            Matriz BI
           </button>
-          <button id="btnParsePresence" class="p-3 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
-            Importar Presença
+          <button id="btnParsePresence" class="group inline-flex items-center justify-center gap-2 p-3 bg-gradient-to-b from-teal-600 to-teal-700 hover:from-teal-500 hover:to-teal-600 text-white text-sm font-semibold rounded-xl shadow-sm hover:shadow-md transition-all active:scale-[.98]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            Presença
           </button>
-          <button id="btnParseSimple" class="p-3 bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
-            Importar Tabela Simples
+          <button id="btnParseSimple" class="group inline-flex items-center justify-center gap-2 p-3 bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-white text-sm font-semibold rounded-xl shadow-sm hover:shadow-md transition-all active:scale-[.98]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
+            Simples
           </button>
         </div>
       </div>
 
-      <div class="lg:col-span-5 flex flex-col gap-4">
-        <div class="grid grid-cols-2 gap-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Registros Acumulados</span>
-            <p id="statRecords" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+      <!-- Coluna Direita: KPIs + Auditoria -->
+      <div class="lg:col-span-5 flex flex-col gap-5">
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Registros</span>
+              <svg class="w-4 h-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            </div>
+            <p id="statRecords" class="text-2xl font-bold text-slate-900 tnum">0</p>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Estudantes Únicos</span>
-            <p id="statStudents" class="text-2xl font-bold text-indigo-600 mt-1">0</p>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Estudantes</span>
+              <svg class="w-4 h-4 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            </div>
+            <p id="statStudents" class="text-2xl font-bold text-indigo-600 tnum">0</p>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Média Geral Notas</span>
-            <p id="statMeanGrade" class="text-2xl font-bold text-emerald-600 mt-1">—</p>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Média Geral</span>
+              <svg class="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/></svg>
+            </div>
+            <p id="statMeanGrade" class="text-2xl font-bold text-emerald-600 tnum">—</p>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Presenças (CGM)</span>
-            <p id="statPresenceCount" class="text-2xl font-bold text-teal-600 mt-1">0</p>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Presenças</span>
+              <svg class="w-4 h-4 text-teal-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
+            </div>
+            <p id="statPresenceCount" class="text-2xl font-bold text-teal-600 tnum">0</p>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex-1 flex flex-col">
-          <h2 class="font-semibold text-slate-800 text-sm mb-2 flex items-center justify-between">
-            <span>Auditoria de Somatórios (BI)</span>
-            <span id="diffBadge" class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600">0 divergências</span>
-          </h2>
-          <div id="diffList" class="text-xs text-slate-600 space-y-2 overflow-y-auto max-h-44 flex-1">
-            <p class="text-slate-400 italic">Nenhuma divergência entre a soma dos trimestres e a coluna Total detectada.</p>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex-1 flex flex-col min-h-[200px]">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-semibold text-slate-900 text-sm flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              Auditoria de Somatórios
+            </h2>
+            <span id="diffBadge" class="chip bg-slate-100 text-slate-600">0 divergências</span>
+          </div>
+          <div id="diffList" class="text-xs text-slate-600 space-y-2 overflow-y-auto flex-1 max-h-52 pr-1">
+            <div class="flex flex-col items-center justify-center h-full py-6 text-center">
+              <svg class="w-10 h-10 text-slate-200 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
+              <p class="text-slate-400 italic text-[11px]">Nenhuma divergência detectada entre soma dos trimestres e Total.</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="border-b border-slate-200 px-5 pt-4 flex flex-wrap gap-2 bg-slate-50/70">
-        <button data-tab="annual" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-white">
-          Consolidação Anual (summarize)
+    <!-- ============ TABELAS ============ -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+
+      <!-- Tabs -->
+      <div class="border-b border-slate-200 px-3 sm:px-5 pt-3 flex flex-wrap gap-1 bg-gradient-to-b from-slate-50 to-white">
+        <button data-tab="annual" class="tab-btn active inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-brand-600 hover:text-brand-700 transition rounded-t-lg hover:bg-slate-50">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          Consolidação Anual
         </button>
-        <button data-tab="presence" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800">
-          Frequência por CGM (readPresence)
+        <button data-tab="presence" class="tab-btn inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-500 hover:text-slate-800 transition rounded-t-lg hover:bg-slate-50">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          Frequência CGM
         </button>
-        <button data-tab="raw" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800">
-          Registros Brutos (JSON)
+        <button data-tab="raw" class="tab-btn inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-500 hover:text-slate-800 transition rounded-t-lg hover:bg-slate-50">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg>
+          JSON Bruto
         </button>
       </div>
 
-      <div id="tab-annual" class="tab-panel p-5 overflow-x-auto">
+      <!-- Aba Anual -->
+      <div id="tab-annual" class="tab-panel p-3 sm:p-5 overflow-x-auto animate-fade-in">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
-              <th class="py-3 px-3">Estudante</th>
-              <th class="py-3 px-3">Disciplina / Turma</th>
-              <th class="py-3 px-3 text-center">1º Tri</th>
-              <th class="py-3 px-3 text-center">2º Tri</th>
-              <th class="py-3 px-3 text-center">3º Tri</th>
-              <th class="py-3 px-3 text-center">Soma</th>
-              <th class="py-3 px-3 text-center">Freq. Anual</th>
-              <th class="py-3 px-3">Status / Método</th>
+            <tr class="border-b border-slate-200 text-slate-500 text-[11px] uppercase tracking-wider">
+              <th class="py-3 px-3 font-semibold">Estudante</th>
+              <th class="py-3 px-3 font-semibold">Disciplina / Turma</th>
+              <th class="py-3 px-3 text-center font-semibold">1º Tri</th>
+              <th class="py-3 px-3 text-center font-semibold">2º Tri</th>
+              <th class="py-3 px-3 text-center font-semibold">3º Tri</th>
+              <th class="py-3 px-3 text-center font-semibold">Soma</th>
+              <th class="py-3 px-3 text-center font-semibold">Freq. Anual</th>
+              <th class="py-3 px-3 font-semibold">Status</th>
             </tr>
           </thead>
           <tbody id="annualTableBody" class="divide-y divide-slate-100">
             <tr>
-              <td colspan="8" class="py-8 text-center text-slate-400">Importe uma planilha acima para visualizar a consolidação anual.</td>
+              <td colspan="8" class="py-16 text-center">
+                <div class="flex flex-col items-center gap-3">
+                  <div class="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center">
+                    <svg class="w-7 h-7 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold text-slate-700">Nenhum registro importado</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Importe uma matriz BI ou tabela simples para começar.</p>
+                  </div>
+                </div>
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <div id="tab-presence" class="tab-panel hidden p-5 overflow-x-auto">
+      <!-- Aba Presença -->
+      <div id="tab-presence" class="tab-panel hidden p-3 sm:p-5 overflow-x-auto">
         <div id="presenceHeaderInfo" class="mb-3 text-xs font-medium text-teal-700"></div>
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
-              <th class="py-3 px-3">Estudante</th>
-              <th class="py-3 px-3">CGM</th>
-              <th class="py-3 px-3 text-center">Média Geral</th>
-              <th class="py-3 px-3 text-center">Semana Atual</th>
-              <th class="py-3 px-3 text-center">Semana Anterior</th>
-              <th class="py-3 px-3 text-center">Faltas Amparadas</th>
+            <tr class="border-b border-slate-200 text-slate-500 text-[11px] uppercase tracking-wider">
+              <th class="py-3 px-3 font-semibold">Estudante</th>
+              <th class="py-3 px-3 font-semibold">CGM</th>
+              <th class="py-3 px-3 text-center font-semibold">Média Geral</th>
+              <th class="py-3 px-3 text-center font-semibold">Semana Atual</th>
+              <th class="py-3 px-3 text-center font-semibold">Semana Anterior</th>
+              <th class="py-3 px-3 text-center font-semibold">Faltas Amparadas</th>
             </tr>
           </thead>
           <tbody id="presenceTableBody" class="divide-y divide-slate-100">
             <tr>
-              <td colspan="6" class="py-8 text-center text-slate-400">Nenhum relatório de presença importado ainda.</td>
+              <td colspan="6" class="py-16 text-center">
+                <div class="flex flex-col items-center gap-3">
+                  <div class="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center">
+                    <svg class="w-7 h-7 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold text-slate-700">Nenhum relatório de presença</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Importe a exportação CGM para visualizar frequência.</p>
+                  </div>
+                </div>
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
 
+      <!-- Aba JSON -->
       <div id="tab-raw" class="tab-panel hidden p-5">
-        <pre id="rawJsonOutput" class="bg-slate-900 text-emerald-400 p-4 rounded-xl text-xs overflow-x-auto max-h-96 font-mono">[]</pre>
+        <div class="relative">
+          <div class="flex items-center gap-1.5 absolute top-3 left-4">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          </div>
+          <pre id="rawJsonOutput" class="bg-slate-900 text-emerald-300 p-4 pt-9 rounded-xl text-xs overflow-x-auto max-h-96 font-mono leading-relaxed">[]</pre>
+        </div>
       </div>
     </section>
+
+    <footer class="text-center text-[11px] text-slate-400 py-3">
+      Validador Escolar · processamento 100% local no navegador
+    </footer>
   </main>
 
   <script type="module">
-    // =========================================================================
-    // 1. UTILITÁRIOS
-    // =========================================================================
+    // ============ UTILITÁRIOS ============
     const keyText = s => String(s ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().replace(/\s+/g, ' ').toUpperCase();
     const normKey = s => String(s ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('pt-BR');
     const stripCode = s => s.replace(/\s+[–—-]\s*\d+\s*$/, '').trim();
     const extractCode = s => s.match(/\s+[–—-]\s*(\d+)\s*$/)?.[1] ?? '';
     const decimal = s => /^\d+(?:[.,]\d+)?$/.test(s) ? Number(s.replace(',', '.')) : NaN;
     const absent = s => !s || /^[—–-]$/.test(s);
-    // FIX: escape HTML para prevenir XSS nas interpolações
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     function readTable(text) {
       const clean = String(text ?? '').replace(/^\uFEFF/, '').replace(/^[\r\n]+|[\r\n]+$/g, '');
       if (!clean) return [];
-
-      let sep = ',';
-      let inQuotes = false;
-      for (let i = 0; i < clean.length; i++) {
-        const c = clean[i];
-        if (c === '"') inQuotes = !inQuotes;
-        else if (!inQuotes) {
-          if (c === ';') { sep = ';'; break; }
-          if (c === '\t') { sep = '\t'; break; }
-          if (c === '\n' || c === '\r') break;
-        }
-      }
-
-      const lines = [];
-      let line = [], field = '', quoted = false;
-      for (let i = 0; i < clean.length; i++) {
-        const c = clean[i];
-        if (c === '"') {
-          if (quoted && clean[i + 1] === '"') { field += '"'; i++; }
-          else quoted = !quoted;
-        } else if (!quoted && (c === sep || c === '\n' || c === '\r')) {
-          line.push(field.trim());
-          field = '';
-          if (c !== sep) {
-            if (c === '\r' && clean[i + 1] === '\n') i++;
-            if (line.some(Boolean)) lines.push(line);
-            line = [];
-          }
-        } else {
-          field += c;
-        }
-      }
-      // FIX: validar aspas abertas antes de tentar usar o resultado
-      if (quoted) throw Error('Há aspas abertas na prévia.');
-      // FIX: último campo é empurrado mesmo sem newline final — comportamento já correto,
-      // mas garantimos que não fique preso em estado "quoted"
-      line.push(field.trim());
-      if (line.some(Boolean)) lines.push(line);
-      return lines;
-    }
-
-    // FIX: mean ignora valores não finitos
-    const mean = (rows, key) => {
-      const values = rows.map(r => r[key]).filter(v => Number.isFinite(v));
-      return values.length ? values.reduce((a, b) => a + b, 0) / values.length : NaN;
-    };
-
-    function parseSimple(text) {
-      const lines = readTable(text);
-      const normalize = s => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().toLowerCase();
-      const heads = lines.shift()?.map(normalize) ?? [];
-      const aliases = [
-        ['estudante', 'aluno', 'nome', 'nome do aluno', 'nome do estudante'],
-        ['turma', 'disciplina', 'materia'],
-        ['periodo', 'trimestre', 'bimestre'],
-        ['nota', 'media', 'nota final'],
-        ['frequencia', 'frequencia (%)', 'presenca', '% frequencia']
-      ];
-      const cols = aliases.map(names => heads.findIndex(h => names.includes(h)));
-      const absCol = heads.indexOf('faltas');
-      const lessonsCol = heads.findIndex(h => ['aulas', 'total de aulas', 'atendimentos'].includes(h));
-
-      if (cols.slice(0, 4).includes(-1) || (cols[4] === -1 && (absCol === -1 || lessonsCol === -1)))
-        throw Error('Use Estudante, Turma/Disciplina, Período, Nota e Frequência ou as colunas Faltas e Aulas.');
-      if (!lines.length) throw Error('Inclua pelo menos um registro.');
-
-      const number = value => value ? Number(value.replace(/\s*%$/, '').replace(',', '.')) : NaN;
-      return lines.map((row, i) => {
-        const [name, group, term, grade, attendance] = cols.map(c => row[c]);
-        const note = number(grade), withCounts = Boolean(row[absCol] || row[lessonsCol]);
-        const absences = withCounts ? number(row[absCol]) : null, lessons = withCounts ? number(row[lessonsCol]) : null;
-        // FIX: rejeitar período que não seja trimestre válido (senão summarize o descarta silenciosamente)
-        if (!trimester(term))
-          throw Error('Período inválido no registro ' + (i + 1) + ': use 1º/2º/3º Trimestre.');
-        if (withCounts && (!Number.isSafeInteger(absences) || !Number.isSafeInteger(lessons) || lessons < 1 || absences < 0 || absences > lessons))
-          throw Error('Confira Faltas e Aulas no registro ' + (i + 1) + '.');
-        const rate = withCounts ? 100 * (lessons - absences) / lessons : number(attendance);
-        if (row.length !== heads.length || !name || !group || !(note >= 0 && note <= 10) || !(rate >= 0 && rate <= 100)) {
-          throw Error('Confira as colunas e os valores do registro ' + (i + 1) + '.');
-        }
-        return { name, student: name, group, subject: group, term, note, grade: note, rate, attendance: rate, absences, lessons };
-      });
-    }
-
-    function exportCsv(rows) {
-      const quote = value => {
-        let s = String(value);
-        // FIX: sanitizar também tab e CR contra CSV injection
-        if (/^[\s]*[=+@\-\t\r]/.test(s)) s = "'" + s;
-        return '"' + s.replaceAll('"', '""') + '"';
-      };
-      return 'Estudante;Turma/Disciplina;Período;Nota;Frequência\r\n' + rows.map(r => {
-        const student = r.student ?? r.name ?? '';
-        const subject = r.subject ?? r.group ?? '';
-        const grade = r.grade ?? r.note ?? '';
-        const rate = r.attendance ?? r.rate ?? '';
-        return [student, subject, r.term,
-          String(grade).replace('.', ','),
-          rate !== '' ? String(rate).replace('.', ',') : ''
-        ].map(quote).join(';');
-      }).join('\r\n');
-    }
-
-    // =========================================================================
-    // 2. CONSOLIDAÇÃO ANUAL
-    // =========================================================================
-    function trimester(value) {
-      const text = String(value ?? '').normalize('NFKD').replace(/\p{Diacritic}/gu, '').trim();
-      const match = text.match(/^(?:([123])\s*[oa.°ºª]*\s*(?:trimestre|tri)?|(?:trimestre|tri)\s*([123]))$/i);
-      return Number(match?.[1] || match?.[2]) || 0;
-    }
-
-    function summarize(records) {
-      const groups = new Map();
-      for (const record of records) {
-        const n = trimester(record.term);
-        if (!n) continue;
-        const student = record.student ?? record.name;
-        const subject = record.subject ?? record.group ?? 'Geral';
-        if (!student) continue;
-        const key = JSON.stringify([normKey(student), normKey(subject)]);
-        if (!groups.has(key)) groups.set(key, { student, subject, terms: [[], [], []] });
-        groups.get(key).terms[n - 1].push({ ...record, grade: record.grade ?? record.note, attendance: record.attendance ?? record.rate });
-      }
-      return [...groups.values()].map(({ student, subject, terms }) => {
-        const duplicate = terms.some(t => t.length > 1);
-        const notes = terms.map(t => t.length === 1 ? t[0].grade : null);
-        const unique = terms.filter(t => t.length === 1).flat();
-        const withCounts = unique.filter(r => r.lessons > 0 && Number.isInteger(r.absences));
-        const lessons = withCounts.reduce((sum, r) => sum + r.lessons, 0);
-        const absences = withCounts.reduce((sum, r) => sum + r.absences, 0);
-        const weighted = unique.length > 0 && unique.length === withCounts.length;
-        const reported = unique.filter(r => Number.isFinite(r.attendance));
-        const presence = duplicate ? null : weighted ? 100 * (lessons - absences) / lessons :
-          reported.length ? reported.reduce((sum, r) => sum + r.attendance, 0) / reported.length : null;
-        return {
-          student, subject, notes,
-          sum: duplicate ? null : notes.reduce((sum, n) => sum + (Number.isFinite(n) ? n : 0), 0),
-          absences: duplicate || !lessons ? null : absences,
-          lessons: duplicate || !lessons ? null : lessons,
-          presence,
-          status: duplicate ? 'Trimestre duplicado' : unique.length + ' de 3 trimestres',
-          method: duplicate ? 'Revisar duplicidade' : weighted ? 'Ponderada por aulas' : !reported.length ? 'Sem dados de presença' : reported.length < unique.length ? 'Estimativa com frequência parcial' : 'Média simples estimada'
-        };
-      });
-    }
-
-    // =========================================================================
-    // 3. LEITORES BI / PRESENÇA
-    // =========================================================================
-    function readBI(text, existing = []) {
-      const rows = readTable(text);
-      const index = rows.findIndex(row => {
-        const sCol = row.findIndex(v => /^(ALUNO|ESTUDANTE)(\b|_)/.test(keyText(v)));
-        return sCol >= 0 && row.slice(sCol + 1).filter(v => trimester(v)).length >= 2;
-      });
-      if (index < 1) throw Error('Inclua as duas linhas de cabeçalho: Disciplinas e Aluno – CGM com os trimestres.');
-
-      const header = rows[index], labels = rows[index - 1], groups = new Map();
-      const studentCol = header.findIndex(v => /^(ALUNO|ESTUDANTE)(\b|_)/.test(keyText(v)));
-      let subject = '';
-
-      for (let col = studentCol + 1; col < header.length; col++) {
-        if (labels[col]) subject = stripCode(labels[col]);
-        const term = trimester(header[col]), total = keyText(header[col]) === 'TOTAL';
-        if (!term && !total) continue;
-        if (!subject || /^TOTAL(?: GERAL)?$/.test(keyText(subject))) continue;
-        if (!groups.has(subject)) groups.set(subject, { terms: new Map(), total: null });
-        const group = groups.get(subject);
-        if (term) {
-          if (group.terms.has(term)) throw Error('Há colunas repetidas para ' + subject + '. Confira os cabeçalhos.');
-          group.terms.set(term, col);
-        } else group.total = col;
-      }
-      if (![...groups.values()].some(g => g.terms.size)) throw Error('Nenhuma disciplina com notas trimestrais foi encontrada.');
-
-      // FIX: chave inclui CGM para evitar colisão de homônimos
-      const personKey = r => {
-        const name = keyText(r.student ?? r.name);
-        const code = extractCode(r.student ?? r.name ?? '');
-        return code ? `${name}#${code}` : name;
-      };
-      const people = new Map(existing.map(r => [personKey(r), r.student ?? r.name]));
-      const subjects = new Map(existing.map(r => [keyText(stripCode(r.subject ?? r.group ?? '')), r.subject ?? r.group]));
-      const periods = new Map(existing.filter(r => trimester(r.term)).map(r => [
-        JSON.stringify([personKey(r), keyText(stripCode(r.subject ?? r.group ?? '')), trimester(r.term)]), r.term
-      ]));
-
-      const records = [], differences = [], seen = new Set();
-      for (const row of rows.slice(index + 1)) {
-        const label = row[studentCol]?.trim();
-        if (!label || /^TOTAL(?: GERAL)?$/.test(keyText(label))) continue;
-        const name = stripCode(label), code = extractCode(label);
-        const nameKey = keyText(name);
-        if (!nameKey) throw Error('Há linha de estudante sem nome (apenas CGM).');
-        const uniqueKey = code ? `${nameKey}#${code}` : nameKey;
-        if (seen.has(uniqueKey)) throw Error('Há nomes de estudantes repetidos. Confira a matriz antes de importar.');
-        seen.add(uniqueKey);
-        // FIX: usar mesma chave que personKey
-        const student = people.get(uniqueKey) || name;
-
-        for (const [subjLabel, { terms, total }] of groups) {
-          if (!terms.size) continue;
-          const subjectKey = keyText(subjLabel), subjName = subjects.get(subjectKey) || subjLabel;
-          const grades = [];
-
-          for (const [n, col] of terms) {
-            const value = row[col];
-            if (absent(value)) continue;
-            const grade = decimal(value);
-            if (!(grade >= 0 && grade <= 10)) throw Error('Confira uma nota de ' + subjLabel + ' no ' + n + 'º trimestre. Use valores de 0 a 10.');
-            grades.push(grade);
-            records.push({
-              student, subject: subjName,
-              term: periods.get(JSON.stringify([uniqueKey, subjectKey, n])) || n + 'º trimestre',
-              grade
-            });
-          }
-
-          if (grades.length === 3 && total !== null && !absent(row[total])) {
-            const sum = grades.reduce((a, b) => a + b, 0), value = decimal(row[total]);
-            if (!Number.isFinite(value) || Math.abs(sum - value) > 0.051) differences.push({ student, subject: subjName, sum, total: row[total] });
-          }
-        }
-      }
-      if (!records.length) throw Error('Nenhuma nota foi encontrada na matriz.');
-      return {
-        records, differences,
-        students: new Set(records.map(r => r.student)).size,
-        subjects: new Set(records.map(r => r.subject)).size
-      };
-    }
-
-    function readPresence(text) {
-      const rows = readTable(text);
-      const index = rows.findIndex(r => r.some(v => keyText(v) === 'CGM') && r.some(v => keyText(v).includes('MEDIA GERAL DE PRESENCA')));
-      if (index < 0) return null;
-
-      const h = rows[index].map(keyText);
-      const column = match => h.findIndex(v => match.test(v));
-      const fields = [
-        column(/^ALUNO$|^ALUNO\b|^ESTUDANTE\b/),
-        column(/^CGM$/),
-        column(/MEDIA GERAL DE PRESENCA/),
-        column(/SEMANA ATUAL/),
-        column(/SEMANA ANTERIOR/),
-        column(/FALTAS AMPARADAS/)
-      ];
-      if (fields[0] < 0) throw Error('Inclua a coluna Aluno na exportação de presença.');
-      const turma = column(/^TURMA$/), names = new Set(), ids = new Set(), records = [];
-
-      for (const row of rows.slice(index + 1)) {
-        const [label = '', cgm = '', ...rates] = fields.map(i => i >= 0 ? row[i] : undefined);
-        const labelClean = String(label ?? '').trim();
-        if (!labelClean || /^TOTAL(?: GERAL)?$/.test(keyText(labelClean))) continue;
-        // FIX: mensagem melhor para CGM inválido / repetido
-        if (!/^\d{4,20}$/.test(String(cgm ?? '').trim()) || ids.has(cgm)) {
-          throw Error('CGM inválido, em branco ou repetido para "' + labelClean + '". Use apenas dígitos (4 a 20).');
-        }
-        ids.add(cgm);
-        if (turma >= 0 && row[turma]) names.add(row[turma]);
-
-        const values = rates.map(v => {
-          if (v === undefined || absent(v)) return null;
-          const rate = decimal(String(v).replace(/\s*%$/, '').trim());
-          if (!(rate >= 0 && rate <= 100)) throw Error('Confira os percentuais de presença ou faltas amparadas.');
-          return rate;
-        });
-        if (values.some(v => v !== null)) records.push({
-          student: stripCode(labelClean),
-          cgm: String(cgm).trim(),
-          overall: values[0], current_week: values[1], previous_week: values[2], excused: values[3]
-        });
-      }
-      if (names.size > 1) throw Error('Exporte os dados de presença de uma turma por vez.');
-      if (!records.length) throw Error('Nenhum percentual foi encontrado.');
-      return { records, sourceClass: [...names][0] };
-    }
-
-    // =========================================================================
-    // 4. ESTADO / EXEMPLOS
-    // =========================================================================
-    const state = { gradeRecords: [], differences: [], presenceData: null };
-
-    const SAMPLES = {
-      bi: `;Matemática;;;;Português;;;
-Aluno - CGM;1º Trimestre;2º Trimestre;3º Trimestre;Total;1º Trimestre;2º Trimestre;3º Trimestre;Total
-Ana Clara Silva - 10293847;8,5;9,0;8,0;25,5;7,5;8,0;8,5;24,0
-Bruno Oliveira - 20394856;6,0;5,5;7,0;19,0;6,5;7,0;—;—
-Carla Mendes - 30495867;9,5;9,5;10,0;29,0;9,0;9,5;9,0;27,5`,
-      presence: `Aluno;CGM;Turma;Média Geral de Presença;Semana Atual;Semana Anterior;Faltas Amparadas
-Ana Clara Silva;10293847;9º Ano A;96,5%;100%;95,0%;0%
-Bruno Oliveira;20394856;9º Ano A;82,0%;75,0%;80,0%;4,5%
-Carla Mendes;30495867;9º Ano A;98,2%;100%;100%;0%`,
-      simple: `Estudante;Disciplina;Período;Nota;Faltas;Aulas
-Ana Clara Silva;História;1º Trimestre;8,0;2;40
-Ana Clara Silva;História;2º Trimestre;8,5;0;40
-Bruno Oliveira;História;1º Trimestre;6,5;8;40`
-    };
-
-    // =========================================================================
-    // 5. UI / ARQUIVOS
-    // =========================================================================
-    const rawInput = document.getElementById('rawInput');
-    const feedbackBox = document.getElementById('feedbackBox');
-    const fileUpload = document.getElementById('fileUpload');
-    const fileNameDisplay = document.getElementById('fileNameDisplay');
-    const fileLoadingBadge = document.getElementById('fileLoadingBadge');
-
-    if (window.pdfjsLib) {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
-
-    async function extractTextFromPDF(arrayBuffer) {
-      if (!window.pdfjsLib) throw Error('Biblioteca PDF.js não carregada.');
-      const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      const allLines = [];
-      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-        const page = await pdf.getPage(pageNum);
-        const content = await page.getTextContent();
-        const items = content.items
-          .filter(item => item.str && item.str.trim())
-          .map(item => ({ text: item.str.trim(), x: item.transform[4], y: item.transform[5] }));
-        items.sort((a, b) => Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x);
-        const rows = [];
-        for (const item of items) {
-          const lastRow = rows[rows.length - 1];
-          if (lastRow && Math.abs(lastRow.y - item.y) <= 4) lastRow.cells.push(item);
-          else rows.push({ y: item.y, cells: [item] });
-        }
-        for (const row of rows) {
-          row.cells.sort((a, b) => a.x - b.x);
-          allLines.push(row.cells.map(c => c.text).join('\t'));
-        }
-      }
-      return allLines.join('\n');
-    }
-
-    fileUpload.addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      fileNameDisplay.textContent = file.name;
-      feedbackBox.classList.add('hidden');
-      try {
-        if (file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf') {
-          fileLoadingBadge.classList.remove('hidden');
-          const buffer = await file.arrayBuffer();
-          const extracted = await extractTextFromPDF(buffer);
-          if (!extracted.trim()) throw Error('Não foi possível extrair texto selecionável deste PDF.');
-          if (extracted.includes('\uFFFD')) throw Error('O PDF contém caracteres ilegíveis. Tente exportar como CSV.');
-          rawInput.value = extracted;
-          showFeedback(`PDF "${file.name}" extraído! Confira a prévia e clique no botão de importação correspondente.`);
-        } else {
-          const buffer = await file.arrayBuffer();
-          let text = new TextDecoder('utf-8').decode(buffer);
-          if (text.includes('\uFFFD')) text = new TextDecoder('windows-1252').decode(buffer);
-          rawInput.value = text;
-          showFeedback(`Arquivo "${file.name}" carregado! Clique no botão correspondente abaixo para processar.`);
-        }
-      } catch (err) {
-        showFeedback(err.message, 'error');
-      } finally {
-        fileLoadingBadge.classList.add('hidden');
-        fileUpload.value = '';
-      }
-    });
-
-    function showFeedback(message, type = 'success') {
-      feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
-      if (type === 'error') {
-        feedbackBox.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
-        feedbackBox.textContent = 'Erro de validação: ' + message;
-      } else {
-        feedbackBox.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
-        feedbackBox.textContent = message;
-      }
-    }
-
-    function renderUI() {
-      const normalizedForMean = state.gradeRecords.map(r => ({ note: r.grade ?? r.note })).filter(r => Number.isFinite(r.note));
-      const avg = mean(normalizedForMean, 'note');
-      const uniqueStudents = new Set(state.gradeRecords.map(r => normKey(r.student ?? r.name)));
-      document.getElementById('statRecords').textContent = state.gradeRecords.length;
-      document.getElementById('statStudents').textContent = uniqueStudents.size;
-      document.getElementById('statMeanGrade').textContent = Number.isFinite(avg) ? avg.toFixed(2).replace('.', ',') : '—';
-      document.getElementById('statPresenceCount').textContent = state.presenceData?.records.length ?? 0;
-      document.getElementById('btnExportCsv').disabled = state.gradeRecords.length === 0;
-
-      const diffBadge = document.getElementById('diffBadge');
-      const diffList = document.getElementById('diffList');
-      diffBadge.textContent = `${state.differences.length} divergência(s)`;
-      if (state.differences.length > 0) {
-        diffBadge.className = 'px-2 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800 font-semibold';
-        // FIX: escapar valores
-        diffList.innerHTML = state.differences.map(d => `
-          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
-            <strong>${esc(d.student)}</strong> (${esc(d.subject)}): Soma calculada = <strong>${d.sum.toFixed(1).replace('.', ',')}</strong>, mas Total informado = <strong>${esc(d.total)}</strong>.
-          </div>
-        `).join('');
-      } else {
-        diffBadge.className = 'px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600';
-        diffList.innerHTML = '<p class="text-slate-400 italic">Nenhuma divergência entre a soma dos trimestres e a coluna Total detectada.</p>';
-      }
-
-      const annualRows = summarize(state.gradeRecords);
-      const annualBody = document.getElementById('annualTableBody');
-      if (!annualRows.length) {
-        annualBody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400">Importe uma planilha acima para visualizar a consolidação anual.</td></tr>';
-      } else {
-        annualBody.innerHTML = annualRows.map(row => {
-          const fmtNote = n => n === null || !Number.isFinite(n) ? '<span class="text-slate-300">—</span>' : n.toFixed(1).replace('.', ',');
-          const fmtPres = row.presence === null || !Number.isFinite(row.presence) ? '<span class="text-slate-300">—</span>' : row.presence.toFixed(1).replace('.', ',') + '%';
-          const isDup = row.status === 'Trimestre duplicado';
-          return `
-            <tr class="hover:bg-slate-50/80 transition">
-              <td class="py-3 px-3 font-medium text-slate-900">${esc(row.student)}</td>
-              <td class="py-3 px-3 text-slate-600">${esc(row.subject)}</td>
-              <td class="py-3 px-3 text-center font-mono">${fmtNote(row.notes[0])}</td>
-              <td class="py-3 px-3 text-center font-mono">${fmtNote(row.notes[1])}</td>
-              <td class="py-3 px-3 text-center font-mono">${fmtNote(row.notes[2])}</td>
-              <td class="py-3 px-3 text-center font-bold text-indigo-700 font-mono">${fmtNote(row.sum)}</td>
-              <td class="py-3 px-3 text-center font-semibold text-teal-700">${fmtPres}</td>
-              <td class="py-3 px-3">
-                <span class="inline-block px-2 py-0.5 rounded-md text-xs font-medium ${isDup ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'}">
-                  ${esc(row.status)}
-                </span>
-                <div class="text-[11px] text-slate-400 mt-0.5">${esc(row.method)}</div>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      const presenceBody = document.getElementById('presenceTableBody');
-      const presenceHeader = document.getElementById('presenceHeaderInfo');
-      if (!state.presenceData) {
-        presenceHeader.textContent = '';
-        presenceBody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Nenhum relatório de presença importado ainda.</td></tr>';
-      } else {
-        presenceHeader.textContent = state.presenceData.sourceClass ? `Turma identificada: ${esc(state.presenceData.sourceClass)}` : '';
-        const fmtPct = v => v === null || !Number.isFinite(v) ? '—' : v.toFixed(1).replace('.', ',') + '%';
-        presenceBody.innerHTML = state.presenceData.records.map(p => `
-          <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3 px-3 font-medium text-slate-900">${esc(p.student)}</td>
-            <td class="py-3 px-3 font-mono text-xs text-slate-500">${esc(p.cgm)}</td>
-            <td class="py-3 px-3 text-center font-semibold text-teal-700">${fmtPct(p.overall)}</td>
-            <td class="py-3 px-3 text-center">${fmtPct(p.current_week)}</td>
-            <td class="py-3 px-3 text-center">${fmtPct(p.previous_week)}</td>
-            <td class="py-3 px-3 text-center text-slate-500">${fmtPct(p.excused)}</td>
-          </tr>
-        `).join('');
-      }
-
-      document.getElementById('rawJsonOutput').textContent = JSON.stringify({
-        gradeRecords: state.gradeRecords, differences: state.differences, presenceData: state.presenceData
-      }, null, 2);
-    }
-
-    document.querySelectorAll('.sample-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        rawInput.value = SAMPLES[btn.dataset.sample];
-        feedbackBox.classList.add('hidden');
-      });
-    });
-
-    document.getElementById('btnParseBI').addEventListener('click', () => {
-      try {
-        const res = readBI(rawInput.value, state.gradeRecords);
-        state.gradeRecords.push(...res.records);
-        state.differences = res.differences;
-        renderUI();
-        showFeedback(`Matriz BI importada: ${res.records.length} notas de ${res.students} estudante(s) em ${res.subjects} disciplina(s).`);
-      } catch (err) { showFeedback(err.message, 'error'); }
-    });
-
-    document.getElementById('btnParsePresence').addEventListener('click', () => {
-      try {
-        const res = readPresence(rawInput.value);
-        if (!res) throw Error('Cabeçalho de presença (CGM e Média Geral de Presença) não encontrado.');
-        state.presenceData = res;
-        renderUI();
-        showFeedback(`Relatório de presença importado: ${res.records.length} estudante(s) carregado(s).`);
-        document.querySelector('[data-tab="presence"]').click();
-      } catch (err) { showFeedback(err.message, 'error'); }
-    });
-
-    document.getElementById('btnParseSimple').addEventListener('click', () => {
-      try {
-        const rows = parseSimple(rawInput.value);
-        state.gradeRecords.push(...rows);
-        // FIX: limpar diferenças antigas quando o modelo não é BI
-        state.differences = [];
-        renderUI();
-        showFeedback(`Tabela simples importada: ${rows.length} registro(s) adicionado(s) à consolidação.`);
-      } catch (err) { showFeedback(err.message, 'error'); }
-    });
-
-    document.getElementById('btnExportCsv').addEventListener('click', () => {
-      try {
-        const csvContent = exportCsv(state.gradeRecords);
-        const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'consolidado_escolar.csv';
-        link.click();
-        URL.revokeObjectURL(url);
-        showFeedback('Arquivo CSV exportado com sucesso.');
-      } catch (err) { showFeedback(err.message, 'error'); }
-    });
-
-    document.getElementById('btnClearAll').addEventListener('click', () => {
-      state.gradeRecords = [];
-      state.differences = [];
-      state.presenceData = null;
-      rawInput.value = '';
-      fileNameDisplay.textContent = 'Nenhum arquivo selecionado (.csv, .tsv, .txt ou .pdf)';
-      feedbackBox.classList.add('hidden');
-      renderUI();
-    });
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => {
-          b.classList.remove('border-indigo-600', 'text-indigo-600', 'bg-white');
-          b.classList.add('border-transparent', 'text-slate-500');
-        });
-        btn.classList.add('border-indigo-600', 'text-indigo-600', 'bg-white');
-        btn.classList.remove('border-transparent', 'text-slate-500');
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-        document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
-      });
-    });
-
-    rawInput.value = SAMPLES.bi;
-  </script>
-</body>
-</html>
+      let sep = ',', inQuotes = false;
+      for (let i = 0; i < clean
