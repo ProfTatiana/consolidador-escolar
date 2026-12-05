@@ -125,6 +125,7 @@
         <button data-tab="presence" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800">
           Frequência por CGM (readPresence)
         </button>
+        <button data-tab="council" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800">Pré-conselho / Conselho de Classe</button>
         <button data-tab="raw" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800">
           Registros Brutos (JSON)
         </button>
@@ -174,7 +175,22 @@
         </table>
       </div>
 
-      <div id="tab-raw" class="tab-panel hidden p-5">
+      <div id="tab-council" class="tab-panel hidden p-5">
+<h2 class="text-xl font-bold text-slate-900">Pré-conselho / Conselho de Classe</h2>
+<p class="text-sm text-slate-600 mt-2">Indicadores de acompanhamento, não decisão de aprovação. Dados da sessão atual. Notas abaixo de 6 e presença abaixo de 75% são critérios de triagem ajustáveis.</p>
+<div class="grid sm:grid-cols-3 gap-3 my-4">
+<label class="text-sm">Turma de referência (informada manualmente)<input id="councilClass" class="block border rounded p-2 w-full" placeholder="Ex.: 1º DS"></label>
+<label class="text-sm">Nota de referência<input id="councilGrade" type="number" min="0" max="10" step="0.1" value="6" class="block border rounded p-2 w-full"></label>
+<label class="text-sm">Presença de referência (%)<input id="councilFreq" type="number" min="0" max="100" value="75" class="block border rounded p-2 w-full"></label>
+<label class="text-sm">Estudante / CGM<input id="councilSearch" type="search" class="block border rounded p-2 w-full"></label>
+<label class="text-sm">Situação<select id="councilFilter" class="block border rounded p-2 w-full"><option value="all">Todos</option><option value="risk">Em atenção</option><option value="pending">Revisão / dados pendentes</option><option value="regular">Sem alerta identificado</option></select></label>
+<label class="text-sm">Trimestre<select id="councilTerm" class="block border rounded p-2 w-full"><option value="0">Todos os disponíveis</option><option value="1">1º trimestre</option><option value="2">2º trimestre</option><option value="3">3º trimestre</option></select></label>
+</div>
+<p id="councilSummary" class="font-semibold text-sm my-3" aria-live="polite"></p>
+<button id="councilPrint" class="bg-indigo-700 text-white rounded-lg px-4 py-2 mb-4">Imprimir / salvar PDF</button>
+<div id="councilRows" class="space-y-3"></div>
+</div>
+<div id="tab-raw" class="tab-panel hidden p-5">
         <pre id="rawJsonOutput" class="bg-slate-900 text-emerald-400 p-4 rounded-xl text-xs overflow-x-auto max-h-96 font-mono">[]</pre>
       </div>
     </section>
@@ -579,7 +595,52 @@ Estudante Fictício B;História;1º Trimestre;6,5;8;40`
       }
     }
 
+
+    function renderCouncil() {
+      const el=id=>document.getElementById(id);
+      const people=new Map();
+      const identity=r=>r.cgm?'CGM:'+r.cgm:'NOME:'+normKey(r.student??r.name);
+      const get=r=>{const k=identity(r);if(!people.has(k))people.set(k,{student:r.student??r.name,cgm:r.cgm??'',grades:[],presence:null});return people.get(k);};
+      for(const r of state.gradeRecords)get(r).grades.push(r);
+      for(const p of state.presenceData?.records??[])get(p).presence=p;
+      const threshold=el('councilGrade').valueAsNumber, freq=el('councilFreq').valueAsNumber, term=Number(el('councilTerm').value);
+      if(!Number.isFinite(threshold)||threshold<0||threshold>10||!Number.isFinite(freq)||freq<0||freq>100){el('councilSummary').textContent='Informe limites válidos.';el('councilRows').replaceChildren();return;}
+      const rows=[...people.values()].map(p=>{
+        const selected=p.grades.filter(r=>!term||trimester(r.term)===term);
+        const subjects=summarize(selected);
+        const valid=subjects.filter(r=>r.status!=='Trimestre duplicado');
+        const low=valid.filter(r=>r.notes.some(n=>Number.isFinite(n)&&n<threshold));
+        const overall=p.presence?.overall??null;
+        const alerts=[];
+        if(low.length)alerts.push('Notas abaixo da referência: '+low.map(r=>r.subject).join(', '));
+        if(Number.isFinite(overall)&&overall<freq)alerts.push('Presença geral abaixo da referência');
+        const pending=[];
+        if(!p.cgm)pending.push('CGM ausente: confirmar identidade');
+        if(!selected.length)pending.push('Sem notas no período');
+        if(!Number.isFinite(overall))pending.push('Sem presença geral vinculada');
+        if(subjects.some(r=>r.status==='Trimestre duplicado'))pending.push('Notas duplicadas ou divergentes');
+        if(state.differences.some(d=>normKey(d.student)===normKey(p.student)))pending.push('Divergência de total BI: conferir identidade e origem');
+        return {...p,subjects,overall,alerts,pending,status:alerts.length?'risk':pending.length?'pending':'regular'};
+      }).filter(p=>normKey(p.student+' '+p.cgm).includes(normKey(el('councilSearch').value))).filter(p=>el('councilFilter').value==='all'||(el('councilFilter').value==='pending'?p.pending.length>0:p.status===el('councilFilter').value));
+      el('councilSummary').textContent=rows.length+' estudante(s) no filtro • '+rows.filter(p=>p.alerts.length).length+' em atenção • '+rows.filter(p=>p.pending.length).length+' com pendências';
+      const fmt=n=>Number.isFinite(n)?n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}):'—';
+      el('councilRows').innerHTML=rows.length?rows.map(p=>'<article class="border rounded-xl p-4 break-inside-avoid"><h3 class="font-bold">'+esc(p.student)+'</h3><p class="text-xs text-slate-600">CGM: '+esc(p.cgm||'Não informado')+' | Presença geral: '+fmt(p.overall)+(Number.isFinite(p.overall)?'%':'')+'</p><p class="text-sm font-semibold mt-2">'+(p.alerts.length?'Em atenção':p.pending.length?'Revisão necessária':'Sem alerta identificado')+'</p><p class="text-sm text-amber-800">'+esc([...p.alerts,...p.pending].join(' • '))+'</p><table class="w-full text-sm mt-2"><thead><tr><th class="text-left">Disciplina</th><th>1º tri</th><th>2º tri</th><th>3º tri</th></tr></thead><tbody>'+p.subjects.map(r=>'<tr><td>'+esc(r.subject)+'</td>'+r.notes.map(n=>'<td class="text-center">'+fmt(n)+'</td>').join('')+'</tr>').join('')+'</tbody></table><label class="block text-sm mt-3">Encaminhamento / registro do conselho<textarea class="block border rounded w-full p-2 council-note" rows="2" placeholder="Registrar intervenção, responsável e prazo"></textarea></label></article>').join(''):'<p class="text-slate-500">Importe notas ou frequência para gerar o relatório, ou ajuste os filtros.</p>';
+    }
+    for(const id of ['councilGrade','councilFreq','councilSearch','councilFilter','councilTerm'])document.getElementById(id).addEventListener('input',renderCouncil);
+    document.getElementById('councilPrint').addEventListener('click',()=>{
+      const panel=document.getElementById('tab-council');
+      const w=window.open('','_blank');
+      if(!w){alert('Permita a abertura da janela de impressão.');return;}
+      const clone=panel.cloneNode(true);
+      const originals=panel.querySelectorAll('input,select,textarea');
+      clone.querySelectorAll('input,select,textarea').forEach((n,i)=>{const span=document.createElement('span');span.textContent=' '+originals[i].value;n.replaceWith(span);});
+      clone.querySelectorAll('button').forEach(n=>n.remove());
+      w.document.title='Relatório de pré-conselho';
+      const style=w.document.createElement('style');style.textContent='body{font:12px Arial;margin:24px}article{border:1px solid #bbb;padding:12px;margin:12px 0;break-inside:avoid}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:5px;text-align:left}label{display:block;margin:6px 0}';w.document.head.append(style);w.document.body.append(w.document.importNode(clone,true));w.print();
+    });
+
     function renderUI() {
+      renderCouncil();
       const normalizedForMean = state.gradeRecords.map(r => ({ note: r.grade ?? r.note })).filter(r => Number.isFinite(r.note));
       const avg = mean(normalizedForMean, 'note');
       const uniqueStudents = new Set(state.gradeRecords.map(r => r.cgm ? 'CGM:'+r.cgm : 'NOME:'+normKey(r.student ?? r.name)));
