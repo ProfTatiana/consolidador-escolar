@@ -1,6 +1,5 @@
-# Desenvolvimento independente do Base44
-
-A versão estática em index.html e preview/index.html permanece intacta.
-A migração 01-schema.sql é uma proposta inicial para um projeto Supabase vazio. Não foi executada. RLS habilitada e acesso de anon/authenticated revogado por padrão. Não há credenciais nem dados reais.
-
-Pendências antes de conectar o frontend: validar integridade entre escolas e turmas, regras de matrícula, deduplicação de frequência, registros de origem divergentes, perfis e políticas por escola/turma, funções transacionais de importação, testes de isolamento e autorização institucional. Não usar dados reais até concluir essas etapas.
+# Banco V2 — ambiente de teste
+Executar em Supabase PostgreSQL 15+ vazio, na ordem 01-schema.sql, 02-modelo-v2.sql, 03-permissoes.sql, 04-testes.sql. Não executar novamente sobre banco existente sem revisão. Os scripts não foram executados.
+A frequência oficial é armazenada sem cálculo ou estimativa. Semana e período devem ser interpretados conforme relatório. CGM ausente é NULL, identificação pendente.
+RLS bloqueia acesso anônimo e escrita de usuários. Leitura inicial limitada por escola/turma; cadastro de perfis e vínculos apenas por administrador SQL confiável. Revisar escopo de professores e dados pedagógicos antes de liberar produção. Não inserir dados reais.
+Pendências: testes RLS com usuários reais de teste, integridade das ofertas/recuperações e vínculos, histórico imutável, hash SHA-256 validado no servidor, conferência transacional de contagens (a restrição atual só verifica contagens declaradas), resolução de divergências, armazenamento privado com políticas, RPC de escrita, integração frontend, autorização institucional. O teste SQL cobre apenas alguns casos de integridade, não segurança completa.
