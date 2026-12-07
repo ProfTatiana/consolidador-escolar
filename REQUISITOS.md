@@ -48,8 +48,21 @@ Documento normativo do projeto, não declaração de funcionalidades já impleme
 - Autenticação docente: e-mail institucional Google e alternativa de e-mail e senha, com aprovação de cadastro e autorização no servidor; vinculação segura de identidades e recuperação de acesso.
 - Comunicação com responsáveis: bot privado, canal e grupos, com adesão voluntária, moderação, controle de ingresso e proibição de informações individuais em espaços coletivos.
 - RCO: importação de relatórios e preparação de lançamentos; integração automática somente mediante autorização oficial.
-- Tecnologia dos crachás e escopo do controle de portaria: a definir.
+- Tecnologia dos crachás: a definir. Escopo da portaria: aprovado conforme P01–P08 abaixo.
+
+## Portaria digital — funcionalidades aprovadas
+
+- P01: registrar entrada com horário, origem e identificação validada.
+- P02: registrar saída, distinguindo saída regular de retirada antecipada.
+- P03: identificar atrasos conforme horários e tolerância configuráveis, sem converter entrada em frequência oficial.
+- P04: notificar chegada em canal privado a responsáveis verificados e aderentes.
+- P05: notificar saída nas mesmas condições; registrar falhas e evitar duplicação de mensagens.
+- P06: autorização de retirada com conferência humana da identidade, validade, restrições e revogação; crachá ou mensagem não basta para liberar estudante.
+- P07: cadastro de visitantes, finalidade, entrada e saída, com dados mínimos e acesso restrito.
+- P08: registro manual de contingência para perda de crachá, falhas ou falta de internet; preservar horário original, operador e motivo, reconciliar sem duplicar quando o serviço retornar. Procedimento offline a validar.
+
+Critérios de aceitação propostos: operação simples, sem preenchimento adicional pelo professor; permissões específicas de portaria; auditoria de correções; crachá com identificador opaco; notificações somente após confirmação do registro; alternativa segura em indisponibilidade. Testar com dados fictícios antes do piloto. Tecnologia de leitura permanece aberta (QR, código de barras ou RFID). Não utilizar IA para decisões de portaria.
 
 ## Decisões ainda abertas
 
-Tecnologia de crachá, escopo de portaria, implementação técnica da autenticação, horários de notificações, regras específicas dos grupos, retenção e modelo D1 ampliado. A expansão após o piloto depende de avaliação de benefícios, segurança e aprovação institucional. Nenhuma dessas escolhas deve ser tratada como implantação concluída.
+Tecnologia de crachá, tolerância de atrasos, procedimentos de retirada e visitantes, contingência offline, implementação técnica da autenticação, horários de notificações, regras específicas dos grupos, retenção e modelo D1 ampliado. A expansão após o piloto depende de avaliação de benefícios, segurança e aprovação institucional. Nenhuma dessas escolhas deve ser tratada como implantação concluída.
