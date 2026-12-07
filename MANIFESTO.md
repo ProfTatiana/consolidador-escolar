@@ -17,3 +17,7 @@ O sucesso do sistema não será medido pela quantidade de funcionalidades, mas p
 ## Segundo princípio: melhoria contínua
 
 A escola deve contar semanalmente com pelo menos três sugestões práticas de melhoria do trabalho, apresentadas à gestão e à equipe pedagógica para construção e execução conjunta com os professores. As ações devem devolver tempo aos profissionais, favorecer a aprendizagem e fortalecer a colaboração, sem criar novas obrigações burocráticas ou mecanismos de vigilância.
+
+## Terceiro princípio: respeito ao descanso e à vida pessoal
+
+Os finais de semana pertencem aos profissionais, para descanso, lazer e quaisquer atividades que julguem necessárias. A tecnologia deve proteger o direito à desconexão, respeitar a jornada e não transformar disponibilidade permanente em expectativa de trabalho. Nenhum profissional deve ser prejudicado por não acessar o sistema durante seu descanso.

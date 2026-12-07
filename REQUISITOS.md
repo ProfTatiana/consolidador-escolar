@@ -76,3 +76,11 @@ Tecnologia de crachá, tolerância de atrasos, procedimentos de retirada e visit
 - R29: gerar sugestões de forma idempotente por escola e semana, com acesso autorizado e histórico; evitar repetição injustificada, excesso de alertas e exposição de dados pessoais. Avaliar benefícios coletivos e tempo poupado. Cadência exata e critérios de seleção serão validados no piloto.
 
 Modelagem proposta: catálogo de ações, sugestões semanais e acompanhamento de ações; integrar ao painel e aos registros de intervenção existentes, sem duplicação. Implementação e testes pendentes.
+
+## Terceiro princípio — Descanso e desconexão
+
+- R30: não exigir trabalho, acesso, resposta, revisão ou execução de tarefas profissionais aos sábados e domingos; não penalizar ausência de acesso nesses períodos.
+- R31: bloquear agendamento de notificações profissionais e vencimentos de tarefas aos finais de semana; encaminhar comunicados não urgentes ao próximo período de trabalho autorizado, respeitando o fuso local.
+- R32: disponibilizar sugestões semanais de melhoria no primeiro dia útil escolar; respeitar jornada, feriados, recessos, férias e afastamentos conforme calendário e vínculos, sem ampliar carga de trabalho.
+- R33: permitir processamento técnico automático sem participação humana durante o descanso; não confundir notificações operacionais aos responsáveis com cobranças profissionais. Eventuais procedimentos de emergência e eventos escolares excepcionais dependem de protocolo institucional, sem presumir disponibilidade docente.
+- R34: testar calendário, fuso, adiamento de notificações e prazos, ausência de penalização e retomada no próximo período autorizado. Configurações de jornada e calendário devem ser validadas no piloto.

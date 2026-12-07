@@ -41,3 +41,7 @@ O protótipo legado está em index.html; preview/ contém a versão experimental
 ## Segundo princípio — Melhoria contínua
 
 Apresentar semanalmente pelo menos três sugestões de melhoria do trabalho no painel de gestores e pedagogos, para execução colaborativa com professores. Priorizar benefícios pedagógicos e redução de retrabalho, sem cobrança punitiva. Ver R25–R29 em REQUISITOS.md.
+
+## Terceiro princípio — Respeito ao descanso e à vida pessoal
+
+Sábados e domingos são destinados ao descanso e às atividades pessoais livremente escolhidas. O sistema não deve exigir trabalho, acesso, respostas ou cumprimento de prazos nesses períodos. Ver R30–R34 em REQUISITOS.md.
