@@ -13,3 +13,7 @@ As decisões pedagógicas permanecerão sob responsabilidade dos profissionais d
 O sucesso do sistema não será medido pela quantidade de funcionalidades, mas pela qualidade do trabalho que proporciona, pelo tempo que devolve aos profissionais e pelas oportunidades de aprendizagem que ajuda a construir.
 
 **Menos burocracia. Mais tempo para ensinar. Mais tempo para acompanhar. Mais tempo para educar.**
+
+## Segundo princípio: melhoria contínua
+
+A escola deve contar semanalmente com pelo menos três sugestões práticas de melhoria do trabalho, apresentadas à gestão e à equipe pedagógica para construção e execução conjunta com os professores. As ações devem devolver tempo aos profissionais, favorecer a aprendizagem e fortalecer a colaboração, sem criar novas obrigações burocráticas ou mecanismos de vigilância.

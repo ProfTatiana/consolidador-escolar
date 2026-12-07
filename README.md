@@ -37,3 +37,7 @@ Ambiente de desenvolvimento: somente dados fictícios. Não publicar dados escol
 ## Desenvolvimento
 
 O protótipo legado está em index.html; preview/ contém a versão experimental; database/ preserva os scripts PostgreSQL; src/index.js e wrangler.jsonc configuram o Worker. A nova estrutura D1 ainda será implementada. Consulte LICENSE para os termos de licenciamento.
+
+## Segundo princípio — Melhoria contínua
+
+Apresentar semanalmente pelo menos três sugestões de melhoria do trabalho no painel de gestores e pedagogos, para execução colaborativa com professores. Priorizar benefícios pedagógicos e redução de retrabalho, sem cobrança punitiva. Ver R25–R29 em REQUISITOS.md.

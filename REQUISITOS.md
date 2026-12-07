@@ -66,3 +66,13 @@ Critérios de aceitação propostos: operação simples, sem preenchimento adici
 ## Decisões ainda abertas
 
 Tecnologia de crachá, tolerância de atrasos, procedimentos de retirada e visitantes, contingência offline, implementação técnica da autenticação, horários de notificações, regras específicas dos grupos, retenção e modelo D1 ampliado. A expansão após o piloto depende de avaliação de benefícios, segurança e aprovação institucional. Nenhuma dessas escolhas deve ser tratada como implantação concluída.
+
+## Segundo princípio — Melhoria contínua semanal
+
+- R25: apresentar pelo menos três sugestões distintas de melhoria por semana no painel de direção, coordenação e pedagogia, para execução colaborativa com professores.
+- R26: utilizar motor determinístico de regras e catálogo revisável de ações, sem IA administrativa; considerar indicadores oficiais, pendências e oportunidades de redução de retrabalho. Se faltarem dados, sugerir ações gerais identificadas como tais, sem inventar diagnósticos.
+- R27: cada sugestão deve conter justificativa, objetivo, ação prática, público ou equipe envolvida, esforço estimado e critério de avaliação; gestores podem aprovar, adaptar, adiar ou dispensar sem punição.
+- R28: acompanhar situação sugerida, aprovada, em execução, concluída ou dispensada; registrar resultado de forma breve e opcional quando adequado, reaproveitando registros existentes. Não criar ranking individual nem novas exigências de preenchimento docente.
+- R29: gerar sugestões de forma idempotente por escola e semana, com acesso autorizado e histórico; evitar repetição injustificada, excesso de alertas e exposição de dados pessoais. Avaliar benefícios coletivos e tempo poupado. Cadência exata e critérios de seleção serão validados no piloto.
+
+Modelagem proposta: catálogo de ações, sugestões semanais e acompanhamento de ações; integrar ao painel e aos registros de intervenção existentes, sem duplicação. Implementação e testes pendentes.
