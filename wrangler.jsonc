@@ -1,0 +1,14 @@
+{
+  "name": "consolidador-escolar",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-07",
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "consolidador-escolar-db",
+      "database_id": "bd131046-722c-41a9-b5b6-354694c8b770"
+    }
+  ]
+}
