@@ -1,0 +1,22 @@
+name: D1 - Inventario remoto
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: d1-inventario
+  cancel-in-progress: false
+jobs:
+  inventario:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Conferir estrutura sem alterar banco
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_READ_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python scripts/inventario_d1.py
