@@ -41,6 +41,15 @@ Documento normativo do projeto, não declaração de funcionalidades já impleme
 - R23: testar integridade, duplicidades, dados ausentes, permissões entre perfis/escolas, falhas de importação, revogação e comunicação antes de piloto. Validar integração Apps Script/Cloudflare e autorização oficial RCO.
 - R24: preservar arquivos e histórico existentes; migrações versionadas e revisadas; documentar decisões, limitações e testes de cada entrega.
 
+## Definições aprovadas pela responsável pelo projeto
+
+- Abrangência: todo o colégio.
+- Implantação inicial: cursos técnicos.
+- Autenticação docente: e-mail institucional Google e alternativa de e-mail e senha, com aprovação de cadastro e autorização no servidor; vinculação segura de identidades e recuperação de acesso.
+- Comunicação com responsáveis: bot privado, canal e grupos, com adesão voluntária, moderação, controle de ingresso e proibição de informações individuais em espaços coletivos.
+- RCO: importação de relatórios e preparação de lançamentos; integração automática somente mediante autorização oficial.
+- Tecnologia dos crachás e escopo do controle de portaria: a definir.
+
 ## Decisões ainda abertas
 
-Abrangência do piloto, tecnologia de crachá, fluxo final de autenticação, horários de notificações, canais de comunicação, retenção e modelo D1 ampliado. Nenhuma dessas escolhas deve ser tratada como implantação concluída.
+Tecnologia de crachá, escopo de portaria, implementação técnica da autenticação, horários de notificações, regras específicas dos grupos, retenção e modelo D1 ampliado. A expansão após o piloto depende de avaliação de benefícios, segurança e aprovação institucional. Nenhuma dessas escolhas deve ser tratada como implantação concluída.
