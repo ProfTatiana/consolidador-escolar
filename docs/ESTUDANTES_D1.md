@@ -1,0 +1,2 @@
+# Fase 3
+CGM textual opcional, único por escola; nome normalizado não é único. Normalização, conferência humana, validação rigorosa de datas e transições de matrícula, registro atômico de histórico e auditoria são responsabilidades da futura API. Não presumir que matrícula ativa seja única por estudante em todas as modalidades. Não inserir dados reais. Testes funcionais pendentes. Migração 0002 aplicada manualmente e estrutura conferida pela responsável; reconciliar histórico Wrangler antes de execução remota automatizada.
