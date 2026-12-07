@@ -1,0 +1,2 @@
+# Conselho de classe
+Estrutura inicial para reuniões, participantes, diagnóstico coletivo (matricula_id nulo) ou individual, ações e acompanhamento. Prazos de ações não podem cair em sábado ou domingo; feriados, horários locais e notificações dependem da futura API. Autorização de autores e responsáveis por escola, turma e perfil, preservação de versões, encerramento, auditoria e geração de PDF ainda pendentes. Reutilizar informações oficiais sem recalcular frequência. Não inserir dados reais. Migração 0005 ainda sem conferência explícita. Testes funcionais pendentes.
