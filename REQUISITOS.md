@@ -1,0 +1,46 @@
+# Requisitos permanentes do Consolidador Escolar
+
+Documento normativo do projeto, não declaração de funcionalidades já implementadas.
+
+## Diretrizes e critérios de aceitação
+
+- R01: reduzir retrabalho, cliques e digitação duplicada; reaproveitar dados autorizados.
+- R02: preservar autonomia docente, acessibilidade, linguagem pt-BR e clareza de erros; nunca indicar sucesso sem confirmação.
+- R03: não ampliar jornada, impor notificações fora do expediente, vigiar ou classificar profissionais de forma punitiva.
+- R04: avaliar cada recurso pelo benefício pedagógico, tempo poupado, simplicidade e segurança; reformular recursos que aumentem burocracia.
+- R05: medir coletivamente, antes e depois do piloto, tempo administrativo, preparação de conselhos, erros, duplicidades, tempo pedagógico, satisfação e agilidade de intervenções. Não inventar metas ou resultados medidos.
+
+## Gestão e dados
+
+- R06: assistente de cadastro por perguntas, importação e mapeamento de ano, curso, série, turno, turma, disciplina, horário e professor.
+- R07: cadastro individual de professores com aprovação e vínculo; diretor e coordenador com iguais autorizações institucionais; demais perfis limitados às funções e vínculos autorizados.
+- R08: identificar estudantes por CGM confirmado e nome completo normalizado; nome não é chave única; ambiguidades exigem conferência humana; preservar histórico de matrículas e transferências.
+- R09: importar múltiplos relatórios BI, RCO e SERE; motor determinístico de leitura, validação, deduplicação e mapeamento; preservar fonte, data, período e histórico; bloquear lotes inválidos.
+- R10: utilizar percentuais oficiais de presença e faltas fornecidos pela SEED, inclusive indicadores semanais quando disponíveis; não recalcular, estimar ou substituir por médias; distinguir ausência de dado, zero e divergência.
+- R11: painel com filtros, cobertura, atualização, avisos e alertas; ficha individual, notas, avaliações, recuperação, frequência, intervenções e divergências; relatórios coletivos e individuais e PDF sob demanda para conselho de classe.
+- R12: comparar fontes em períodos equivalentes, sem escolha silenciosa de valor; auditar correções, importações e acessos sensíveis.
+- R13: preparar lotes de lançamentos para conferência docente; integração ou robô de escrita no RCO somente por mecanismo oficialmente autorizado, sem armazenar senhas de professores nem contornar autenticação. RCO permanece registro oficial.
+
+## Comunicação e portaria
+
+- R14: central de comunicados internos, destinatários autorizados e confirmação de leitura quando disponível; limitar notificações.
+- R15: responsáveis validados pela escola, vínculos, autorizações de retirada com validade e revogação; conferir identidade e autorização vigente antes da liberação.
+- R16: leitor de crachá com identificador opaco, QR ou código de barras (tecnologia a definir); registrar entrada, saída e atrasos, impedir duplicidades e prever alternativa manual. Entrada não equivale à presença em aula.
+- R17: Telegram inicialmente para notificações privadas e avisos gerais; adesão voluntária, aceite versionado, código temporário de vinculação, revogação e canal alternativo. Grupos não devem receber informações individuais. WhatsApp condicionado à avaliação de custos, regras e privacidade.
+- R18: proteger token em secrets, validar webhook, limitar tentativas, registrar falhas e reenvios; não presumir entrega ou leitura; considerar ausência de criptografia ponta a ponta em bots e limites de envio. Não prometer gratuidade integral nem bloqueio absoluto de prints; minimizar exposição e restringir encaminhamento quando possível.
+
+## IA pedagógica
+
+- R19: IA somente para gerar atividades, exercícios, avaliações, gabaritos e materiais pedagógicos, com revisão docente. Não enviar dados pessoais de estudantes à IA, nem permitir acesso ao banco escolar, decisões disciplinares, lançamentos, alterações de frequência, liberação de estudantes ou mensagens autônomas. Automações administrativas usam regras determinísticas.
+
+## Segurança e implantação
+
+- R20: autorização no servidor para cada operação, isolamento por escola e turma, menor privilégio, sessões seguras e auditoria; D1 não oferece RLS PostgreSQL, portanto testar explicitamente a API contra acesso indevido.
+- R21: LGPD, ECA, ECA Digital e normas SEED-PR: avaliar aplicabilidade, bases legais, melhor interesse, minimização, retenção, descarte, incidentes, direitos dos titulares, transferências internacionais e necessidade de relatório de impacto com responsáveis institucionais. Aceite de canal não substitui base legal.
+- R22: dados fictícios até aprovação institucional e testes; nenhum dado real, segredo ou documento privado no repositório; armazenamento privado, controle de exportações e ambientes separados.
+- R23: testar integridade, duplicidades, dados ausentes, permissões entre perfis/escolas, falhas de importação, revogação e comunicação antes de piloto. Validar integração Apps Script/Cloudflare e autorização oficial RCO.
+- R24: preservar arquivos e histórico existentes; migrações versionadas e revisadas; documentar decisões, limitações e testes de cada entrega.
+
+## Decisões ainda abertas
+
+Abrangência do piloto, tecnologia de crachá, fluxo final de autenticação, horários de notificações, canais de comunicação, retenção e modelo D1 ampliado. Nenhuma dessas escolhas deve ser tratada como implantação concluída.
