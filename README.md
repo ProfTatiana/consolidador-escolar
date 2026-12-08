@@ -15,7 +15,7 @@ Leia o [Manifesto](MANIFESTO.md) e os [Requisitos](REQUISITOS.md), que orientam 
 
 ## Estado atual e arquitetura
 
-O protótipo HTML existente importa CSV, TSV, TXT, PDF (PDF.js) e dados copiados, com validação, consolidação e exportação CSV. Pode ser aberto localmente ou pelo GitHub Pages. É uma versão legada de processamento no navegador: ainda contém cálculos de frequência que contrariam os requisitos atuais e deverão ser removidos antes do uso institucional.
+O protótipo HTML existente importa CSV, TSV, TXT, PDF (PDF.js) e dados copiados, com validação, consolidação e exportação CSV. Pode ser aberto localmente ou pelo GitHub Pages. É uma versão legada de processamento no navegador, usada apenas com dados fictícios. A frequência é exibida exatamente como informada nos relatórios oficiais (SEED), trimestre a trimestre, sem recálculo, média ou ponderação, conforme os requisitos atuais. Seu comportamento será substituído pela nova arquitetura (Apps Script, Workers e D1) e deve passar por validação antes de qualquer uso institucional.
 
 A arquitetura proposta utiliza Google Apps Script como interface e URL, Cloudflare Workers como API, D1 (SQLite) como banco, Access como opção de autenticação a validar, R2 privado para documentos e Workers AI exclusivamente para geração de atividades. GitHub mantém o código. Os scripts PostgreSQL anteriores permanecem como referência, não são migrações D1.
 
