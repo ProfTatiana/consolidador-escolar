@@ -1,0 +1,14 @@
+name: SERE - Testes do leitor
+on:
+  push:
+    paths: ['preview/leitor-sere.js', 'tests/leitor-sere.test.js', '.github/workflows/sere-testes.yml']
+  workflow_dispatch:
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: node --test tests/leitor-sere.test.js

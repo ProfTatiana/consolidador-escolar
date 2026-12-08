@@ -1,0 +1,2 @@
+# Leitor SERE experimental
+Leitura por coordenadas de cabeçalhos e linhas, tolerância vertical 2 pontos, limites iniciais entre cabeçalhos. Não suporta ainda nomes quebrados, cabeçalhos fragmentados ou páginas sem cabeçalho. Metadados preliminares por texto. Nenhuma linha é consolidável. CGM ausente permanece nulo. Quatro testes sintéticos definidos; execução e calibração com PDF anonimizado pendentes. Não usar dados reais no Pages.
