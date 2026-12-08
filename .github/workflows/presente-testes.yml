@@ -1,0 +1,14 @@
+name: BI Presente - Testes
+on:
+  push:
+    paths: ['preview/leitor-presente.js', 'tests/leitor-presente.test.js', '.github/workflows/presente-testes.yml']
+  workflow_dispatch:
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: node --test tests/leitor-presente.test.js

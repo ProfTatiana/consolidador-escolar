@@ -1,0 +1,2 @@
+# BI Presente Estadual — experimental
+O modelo fornecido contém filtros sobrepostos, nomes truncados e colunas sensíveis. Extração candidata por coordenadas, sem coleta deliberada de amparo legal, deficiência ou outros indicadores sensíveis. Cabeçalhos fragmentados, sobreposição, data de atualização e limites das colunas precisam de calibração com PDF anonimizado. Nome nunca marcado completo; CGM não confirmado; períodos ausentes permanecem nulos. Nenhuma consolidação. Quatro testes sintéticos definidos, execução pendente. Somente dados fictícios no Pages.
