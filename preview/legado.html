@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Validador e Consolidador Escolar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+          <span class="inline-block w-3 h-3 rounded-full bg-emerald-500"></span>
+          Validador e Consolidador Escolar
+        </h1>
+        <p class="text-sm text-slate-500">Importação e consolidação de planilhas CSV, PDF, Matriz BI e Relatório de Presença</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btnExportCsv" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium rounded-xl transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed" disabled>
+          Exportar CSV Simples
+        </button>
+        <button id="btnClearAll" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-medium rounded-xl border border-rose-200 transition">
+          Limpar Memória
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+    <div id="feedbackBox" class="hidden rounded-2xl p-4 border text-sm font-medium transition-all"></div>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <label for="rawInput" class="font-semibold text-slate-800 text-base">
+            1. Importe um arquivo (.csv / .pdf) ou cole os dados
+          </label>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-sample="bi" class="sample-btn px-3 py-1.5 text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition">
+              Exemplo BI (Trimestres)
+            </button>
+            <button data-sample="presence" class="sample-btn px-3 py-1.5 text-xs font-medium bg-teal-50 text-teal-700 hover:bg-teal-100 rounded-lg border border-teal-200 transition">
+              Exemplo Presença (CGM)
+            </button>
+            <button data-sample="simple" class="sample-btn px-3 py-1.5 text-xs font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-lg border border-amber-200 transition">
+              Exemplo Simples (Aulas/Faltas)
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 rounded-xl bg-slate-100/80 border border-dashed border-slate-300">
+          <div class="flex items-center gap-3 min-w-0">
+            <label for="fileUpload" class="cursor-pointer shrink-0 px-4 py-2 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold rounded-lg border border-slate-300 shadow-sm transition">
+              Escolher Arquivo
+            </label>
+            <input id="fileUpload" type="file" accept=".csv,.tsv,.txt,.pdf,text/csv,application/pdf" class="hidden" />
+            <span id="fileNameDisplay" class="text-xs text-slate-500 truncate">Nenhum arquivo selecionado (.csv, .tsv, .txt ou .pdf)</span>
+          </div>
+          <span id="fileLoadingBadge" class="hidden text-xs font-semibold text-indigo-600 animate-pulse shrink-0">Lendo PDF...</span>
+        </div>
+
+        <textarea id="rawInput" rows="8"
+          placeholder="Cole aqui o conteúdo copiado do Excel/Calc ou selecione um arquivo acima..."
+          class="w-full rounded-xl border border-slate-300 p-3.5 font-mono text-xs sm:text-sm text-slate-700 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition bg-slate-50/50"></textarea>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <button id="btnParseBI" class="p-3 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+            Importar Matriz BI
+          </button>
+          <button id="btnParsePresence" class="p-3 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+            Importar Presença
+          </button>
+          <button id="btnParseSimple" class="p-3 bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+            Importar Tabela Simples
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 flex flex-col gap-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Registros Acumulados</span>
+            <p id="statRecords" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Estudantes Únicos</span>
+            <p id="statStudents" class="text-2xl font-bold text-indigo-600 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Média Geral Notas</span>
+            <p id="statMeanGrade" class="text-2xl font-bold text-emerald-600 mt-1">—</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Presenças (CGM)</span>
+            <p id="statPresenceCount" class="text-2xl font-bold text-teal-600 mt-1">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex-1 flex flex-col">
+          <h2 class="font-semibold text-slate-800 text-sm mb-2 flex items-center justify-between">
+            <span>Auditoria de Somatórios (BI)</span>
+            <span id="diffBadge" class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600">0 divergências</span>
+          </h2>
+          <div id="diffList" class="text-xs text-slate-600 space-y-2 overflow-y-auto max-h-44 flex-1">
+            <p class="text-slate-400 italic">Nenhuma divergência entre a soma dos trimestres e a coluna Total detectada.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="border-b border-slate-200 px-5 pt-4 flex flex-wrap gap-2 bg-slate-50/70">
+        <button data-tab="annual" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-white">
+          Consolidação Anual (summarize)
+        </button>
+        <button data-tab="presence" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+          Frequência por CGM (readPresence)
+        </button>
+        <button data-tab="council" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800">Pré-conselho / Conselho de Classe</button>
+        <button data-tab="raw" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+          Registros Brutos (JSON)
+        </button>
+      </div>
+
+      <div id="tab-annual" class="tab-panel p-5 overflow-x-auto">
+<label for="studentSearch" class="block text-sm font-semibold mb-2">Filtrar por estudante, CGM ou disciplina</label><input id="studentSearch" type="search" class="border rounded-lg p-2 mb-4 w-full" placeholder="Digite para buscar...">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
+              <th class="py-3 px-3">Estudante</th>
+              <th class="py-3 px-3">Disciplina / Turma</th>
+              <th class="py-3 px-3 text-center">1º Tri</th>
+              <th class="py-3 px-3 text-center">2º Tri</th>
+              <th class="py-3 px-3 text-center">3º Tri</th>
+              <th class="py-3 px-3 text-center">Soma</th>
+              <th class="py-3 px-3 text-center">Freq. Anual</th>
+              <th class="py-3 px-3">Status / Método</th>
+            </tr>
+          </thead>
+          <tbody id="annualTableBody" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="8" class="py-8 text-center text-slate-400">Importe uma planilha acima para visualizar a consolidação anual.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="tab-presence" class="tab-panel hidden p-5 overflow-x-auto">
+        <div id="presenceHeaderInfo" class="mb-3 text-xs font-medium text-teal-700"></div>
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
+              <th class="py-3 px-3">Estudante</th>
+              <th class="py-3 px-3">CGM</th>
+              <th class="py-3 px-3 text-center">Média Geral</th>
+              <th class="py-3 px-3 text-center">Semana Atual</th>
+              <th class="py-3 px-3 text-center">Semana Anterior</th>
+              <th class="py-3 px-3 text-center">Faltas Amparadas</th>
+            </tr>
+          </thead>
+          <tbody id="presenceTableBody" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="6" class="py-8 text-center text-slate-400">Nenhum relatório de presença importado ainda.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="tab-council" class="tab-panel hidden p-5">
+<h2 class="text-xl font-bold text-slate-900">Pré-conselho / Conselho de Classe</h2>
+<p class="text-sm text-slate-600 mt-2">Indicadores de acompanhamento, não decisão de aprovação. Dados da sessão atual. Notas abaixo de 6 e presença abaixo de 75% são critérios de triagem ajustáveis.</p>
+<div class="grid sm:grid-cols-3 gap-3 my-4">
+<label class="text-sm">Turma de referência (informada manualmente)<input id="councilClass" class="block border rounded p-2 w-full" placeholder="Ex.: 1º DS"></label>
+<label class="text-sm">Nota de referência<input id="councilGrade" type="number" min="0" max="10" step="0.1" value="6" class="block border rounded p-2 w-full"></label>
+<label class="text-sm">Presença de referência (%)<input id="councilFreq" type="number" min="0" max="100" value="75" class="block border rounded p-2 w-full"></label>
+<label class="text-sm">Estudante / CGM<input id="councilSearch" type="search" class="block border rounded p-2 w-full"></label>
+<label class="text-sm">Situação<select id="councilFilter" class="block border rounded p-2 w-full"><option value="all">Todos</option><option value="risk">Em atenção</option><option value="pending">Revisão / dados pendentes</option><option value="regular">Sem alerta identificado</option></select></label>
+<label class="text-sm">Trimestre<select id="councilTerm" class="block border rounded p-2 w-full"><option value="0">Todos os disponíveis</option><option value="1">1º trimestre</option><option value="2">2º trimestre</option><option value="3">3º trimestre</option></select></label>
+</div>
+<p id="councilSummary" class="font-semibold text-sm my-3" aria-live="polite"></p>
+<button id="councilPrint" class="bg-indigo-700 text-white rounded-lg px-4 py-2 mb-4">Imprimir / salvar PDF</button>
+<div id="councilRows" class="space-y-3"></div>
+</div>
+<div id="tab-raw" class="tab-panel hidden p-5">
+        <pre id="rawJsonOutput" class="bg-slate-900 text-emerald-400 p-4 rounded-xl text-xs overflow-x-auto max-h-96 font-mono">[]</pre>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    // =========================================================================
+    // 1. UTILITÁRIOS
+    // =========================================================================
+    const keyText = s => String(s ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().replace(/\s+/g, ' ').toUpperCase();
+    const normKey = s => String(s ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('pt-BR');
+    const stripCode = s => s.replace(/\s+[–—-]\s*\d+\s*$/, '').trim();
+    const extractCode = s => s.match(/\s+[–—-]\s*(\d+)\s*$/)?.[1] ?? '';
+    const decimal = s => /^\d+(?:[.,]\d+)?$/.test(s) ? Number(s.replace(',', '.')) : NaN;
+    const absent = s => !s || /^[—–-]$/.test(s);
+    // FIX: escape HTML para prevenir XSS nas interpolações
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function readTable(text) {
+      const clean = String(text ?? '').replace(/^\uFEFF/, '').replace(/^[\r\n]+|[\r\n]+$/g, '');
+      if (!clean) return [];
+
+      let sep = ',';
+      let inQuotes = false;
+      for (let i = 0; i < clean.length; i++) {
+        const c = clean[i];
+        if (c === '"') inQuotes = !inQuotes;
+        else if (!inQuotes) {
+          if (c === ';') { sep = ';'; break; }
+          if (c === '\t') { sep = '\t'; break; }
+          if (c === '\n' || c === '\r') break;
+        }
+      }
+
+      const lines = [];
+      let line = [], field = '', quoted = false;
+      for (let i = 0; i < clean.length; i++) {
+        const c = clean[i];
+        if (c === '"') {
+          if (quoted && clean[i + 1] === '"') { field += '"'; i++; }
+          else quoted = !quoted;
+        } else if (!quoted && (c === sep || c === '\n' || c === '\r')) {
+          line.push(field.trim());
+          field = '';
+          if (c !== sep) {
+            if (c === '\r' && clean[i + 1] === '\n') i++;
+            if (line.some(Boolean)) lines.push(line);
+            line = [];
+          }
+        } else {
+          field += c;
+        }
+      }
+      // FIX: validar aspas abertas antes de tentar usar o resultado
+      if (quoted) throw Error('Há aspas abertas na prévia.');
+      // FIX: último campo é empurrado mesmo sem newline final — comportamento já correto,
+      // mas garantimos que não fique preso em estado "quoted"
+      line.push(field.trim());
+      if (line.some(Boolean)) lines.push(line);
+      return lines;
+    }
+
+    // FIX: mean ignora valores não finitos
+    const mean = (rows, key) => {
+      const values = rows.map(r => r[key]).filter(v => Number.isFinite(v));
+      return values.length ? values.reduce((a, b) => a + b, 0) / values.length : NaN;
+    };
+
+    function parseSimple(text) {
+      const lines = readTable(text);
+      const normalize = s => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().toLowerCase();
+      const heads = lines.shift()?.map(normalize) ?? [];
+      const aliases = [
+        ['estudante', 'aluno', 'nome', 'nome do aluno', 'nome do estudante'],
+        ['turma', 'disciplina', 'materia'],
+        ['periodo', 'trimestre', 'bimestre'],
+        ['nota', 'media', 'nota final'],
+        ['frequencia', 'frequencia (%)', 'presenca', '% frequencia']
+      ];
+      const cols = aliases.map(names => heads.findIndex(h => names.includes(h)));
+      const absCol = heads.indexOf('faltas');
+      const lessonsCol = heads.findIndex(h => ['aulas', 'total de aulas', 'atendimentos'].includes(h));
+
+      if (cols.slice(0, 4).includes(-1) || (cols[4] === -1 && (absCol === -1 || lessonsCol === -1)))
+        throw Error('Use Estudante, Turma/Disciplina, Período, Nota e Frequência ou as colunas Faltas e Aulas.');
+      if (!lines.length) throw Error('Inclua pelo menos um registro.');
+
+      const number = value => value ? Number(value.replace(/\s*%$/, '').replace(',', '.')) : NaN;
+      return lines.map((row, i) => {
+        const [name, group, term, grade, attendance] = cols.map(c => row[c]);
+        const note = number(grade), withCounts = Boolean(row[absCol] || row[lessonsCol]);
+        const absences = withCounts ? number(row[absCol]) : null, lessons = withCounts ? number(row[lessonsCol]) : null;
+        // FIX: rejeitar período que não seja trimestre válido (senão summarize o descarta silenciosamente)
+        if (!trimester(term))
+          throw Error('Período inválido no registro ' + (i + 1) + ': use 1º/2º/3º Trimestre.');
+        if (withCounts && (!Number.isSafeInteger(absences) || !Number.isSafeInteger(lessons) || lessons < 1 || absences < 0 || absences > lessons))
+          throw Error('Confira Faltas e Aulas no registro ' + (i + 1) + '.');
+        const rate = withCounts ? 100 * (lessons - absences) / lessons : number(attendance);
+        if (row.length !== heads.length || !name || !group || !(note >= 0 && note <= 10) || !(rate >= 0 && rate <= 100)) {
+          throw Error('Confira as colunas e os valores do registro ' + (i + 1) + '.');
+        }
+        return { name, student: name, group, subject: group, term, note, grade: note, rate, attendance: rate, absences, lessons };
+      });
+    }
+
+    function exportCsv(rows) {
+      const quote = value => {
+        let s = String(value);
+        // FIX: sanitizar também tab e CR contra CSV injection
+        if (/^[\s]*[=+@\-\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replaceAll('"', '""') + '"';
+      };
+      return 'Estudante;Turma/Disciplina;Período;Nota;Frequência\r\n' + rows.map(r => {
+        const student = r.student ?? r.name ?? '';
+        const subject = r.subject ?? r.group ?? '';
+        const grade = r.grade ?? r.note ?? '';
+        const rate = r.attendance ?? r.rate ?? '';
+        return [student, subject, r.term,
+          String(grade).replace('.', ','),
+          rate !== '' ? String(rate).replace('.', ',') : ''
+        ].map(quote).join(';');
+      }).join('\r\n');
+    }
+
+    // =========================================================================
+    // 2. CONSOLIDAÇÃO ANUAL
+    // =========================================================================
+    function trimester(value) {
+      const text = String(value ?? '').normalize('NFKD').replace(/\p{Diacritic}/gu, '').trim();
+      const match = text.match(/^(?:([123])\s*[oa.°ºª]*\s*(?:trimestre|tri)?|(?:trimestre|tri)\s*([123]))$/i);
+      return Number(match?.[1] || match?.[2]) || 0;
+    }
+
+    function summarize(records) {
+      const groups = new Map();
+      for (const record of records) {
+        const n = trimester(record.term);
+        if (!n) continue;
+        const student = record.student ?? record.name;
+        const subject = record.subject ?? record.group ?? 'Geral';
+        if (!student) continue;
+        const key = JSON.stringify([record.cgm ? 'CGM:'+record.cgm : 'NOME:'+normKey(student), normKey(subject)]);
+        if (!groups.has(key)) groups.set(key, { student, cgm: record.cgm ?? '', subject, terms: [[], [], []] });
+        groups.get(key).terms[n - 1].push({ ...record, grade: record.grade ?? record.note, attendance: record.attendance ?? record.rate });
+      }
+      return [...groups.values()].map(({ student, cgm, subject, terms }) => {
+        const duplicate = terms.some(t => t.length > 1);
+        const notes = terms.map(t => t.length === 1 ? t[0].grade : null);
+        const unique = terms.filter(t => t.length === 1).flat();
+        const withCounts = unique.filter(r => r.lessons > 0 && Number.isInteger(r.absences));
+        const lessons = withCounts.reduce((sum, r) => sum + r.lessons, 0);
+        const absences = withCounts.reduce((sum, r) => sum + r.absences, 0);
+        const weighted = unique.length > 0 && unique.length === withCounts.length;
+        const reported = unique.filter(r => Number.isFinite(r.attendance));
+        const presence = duplicate ? null : weighted ? 100 * (lessons - absences) / lessons :
+          reported.length ? reported.reduce((sum, r) => sum + r.attendance, 0) / reported.length : null;
+        return {
+          student, cgm, subject, notes,
+          sum: duplicate ? null : notes.reduce((sum, n) => sum + (Number.isFinite(n) ? n : 0), 0),
+          absences: duplicate || !lessons ? null : absences,
+          lessons: duplicate || !lessons ? null : lessons,
+          presence,
+          status: duplicate ? 'Trimestre duplicado' : unique.length + ' de 3 trimestres',
+          method: duplicate ? 'Revisar duplicidade' : weighted ? 'Ponderada por aulas' : !reported.length ? 'Sem dados de presença' : reported.length < unique.length ? 'Estimativa com frequência parcial' : 'Média simples estimada'
+        };
+      });
+    }
+
+    // =========================================================================
+    // 3. LEITORES BI / PRESENÇA
+    // =========================================================================
+    function readBI(text, existing = []) {
+      const rows = readTable(text);
+      const index = rows.findIndex(row => {
+        const sCol = row.findIndex(v => /^(ALUNO|ESTUDANTE)(\b|_)/.test(keyText(v)));
+        return sCol >= 0 && row.slice(sCol + 1).filter(v => trimester(v)).length >= 2;
+      });
+      if (index < 1) throw Error('Inclua as duas linhas de cabeçalho: Disciplinas e Aluno – CGM com os trimestres.');
+
+      const header = rows[index], labels = rows[index - 1], groups = new Map();
+      const studentCol = header.findIndex(v => /^(ALUNO|ESTUDANTE)(\b|_)/.test(keyText(v)));
+      let subject = '';
+
+      for (let col = studentCol + 1; col < header.length; col++) {
+        if (labels[col]) subject = stripCode(labels[col]);
+        const term = trimester(header[col]), total = keyText(header[col]) === 'TOTAL';
+        if (!term && !total) continue;
+        if (!subject || /^TOTAL(?: GERAL)?$/.test(keyText(subject))) continue;
+        if (!groups.has(subject)) groups.set(subject, { terms: new Map(), total: null });
+        const group = groups.get(subject);
+        if (term) {
+          if (group.terms.has(term)) throw Error('Há colunas repetidas para ' + subject + '. Confira os cabeçalhos.');
+          group.terms.set(term, col);
+        } else group.total = col;
+      }
+      if (![...groups.values()].some(g => g.terms.size)) throw Error('Nenhuma disciplina com notas trimestrais foi encontrada.');
+
+      // FIX: chave inclui CGM para evitar colisão de homônimos
+      const personKey = r => {
+        const name = keyText(r.student ?? r.name);
+        const code = r.cgm || extractCode(r.student ?? r.name ?? '');
+        return code ? `CGM:${code}` : `NOME:${name}`;
+      };
+      const people = new Map(existing.map(r => [personKey(r), r.student ?? r.name]));
+      const subjects = new Map(existing.map(r => [keyText(stripCode(r.subject ?? r.group ?? '')), r.subject ?? r.group]));
+      const periods = new Map(existing.filter(r => trimester(r.term)).map(r => [
+        JSON.stringify([personKey(r), keyText(stripCode(r.subject ?? r.group ?? '')), trimester(r.term)]), r.term
+      ]));
+
+      const records = [], differences = [], seen = new Set();
+      for (const row of rows.slice(index + 1)) {
+        const label = row[studentCol]?.trim();
+        if (!label || /^TOTAL(?: GERAL)?$/.test(keyText(label))) continue;
+        const name = stripCode(label), code = extractCode(label);
+        const nameKey = keyText(name);
+        if (!nameKey) throw Error('Há linha de estudante sem nome (apenas CGM).');
+        const uniqueKey = code ? `CGM:${code}` : `NOME:${nameKey}`;
+        if (seen.has(uniqueKey)) throw Error('Há nomes de estudantes repetidos. Confira a matriz antes de importar.');
+        seen.add(uniqueKey);
+        // FIX: usar mesma chave que personKey
+        const student = people.get(uniqueKey) || name;
+
+        for (const [subjLabel, { terms, total }] of groups) {
+          if (!terms.size) continue;
+          const subjectKey = keyText(subjLabel), subjName = subjects.get(subjectKey) || subjLabel;
+          const grades = [];
+
+          for (const [n, col] of terms) {
+            const value = row[col];
+            if (absent(value)) continue;
+            const grade = decimal(value);
+            if (!(grade >= 0 && grade <= 10)) throw Error('Confira uma nota de ' + subjLabel + ' no ' + n + 'º trimestre. Use valores de 0 a 10.');
+            grades.push(grade);
+            records.push({
+              student, cgm: code, subject: subjName,
+              term: periods.get(JSON.stringify([uniqueKey, subjectKey, n])) || n + 'º trimestre',
+              grade
+            });
+          }
+
+          if (grades.length === 3 && total !== null && !absent(row[total])) {
+            const sum = grades.reduce((a, b) => a + b, 0), value = decimal(row[total]);
+            if (!Number.isFinite(value) || Math.abs(sum - value) > 0.051) differences.push({ student, subject: subjName, sum, total: row[total] });
+          }
+        }
+      }
+      if (!records.length) throw Error('Nenhuma nota foi encontrada na matriz.');
+      return {
+        records, differences,
+        students: new Set(records.map(r => r.cgm ? 'CGM:'+r.cgm : 'NOME:'+normKey(r.student))).size,
+        subjects: new Set(records.map(r => r.subject)).size
+      };
+    }
+
+    function readPresence(text) {
+      const rows = readTable(text);
+      const index = rows.findIndex(r => r.some(v => keyText(v) === 'CGM') && r.some(v => keyText(v).includes('MEDIA GERAL DE PRESENCA')));
+      if (index < 0) return null;
+
+      const h = rows[index].map(keyText);
+      const column = match => h.findIndex(v => match.test(v));
+      const fields = [
+        column(/^ALUNO$|^ALUNO\b|^ESTUDANTE\b/),
+        column(/^CGM$/),
+        column(/MEDIA GERAL DE PRESENCA/),
+        column(/SEMANA ATUAL/),
+        column(/SEMANA ANTERIOR/),
+        column(/FALTAS AMPARADAS/)
+      ];
+      if (fields[0] < 0) throw Error('Inclua a coluna Aluno na exportação de presença.');
+      const turma = column(/^TURMA$/), names = new Set(), ids = new Set(), records = [];
+
+      for (const row of rows.slice(index + 1)) {
+        const [label = '', cgm = '', ...rates] = fields.map(i => i >= 0 ? row[i] : undefined);
+        const labelClean = String(label ?? '').trim();
+        if (!labelClean || /^TOTAL(?: GERAL)?$/.test(keyText(labelClean))) continue;
+        // FIX: mensagem melhor para CGM inválido / repetido
+        if (!/^\d{4,20}$/.test(String(cgm ?? '').trim()) || ids.has(cgm)) {
+          throw Error('CGM inválido, em branco ou repetido para "' + labelClean + '". Use apenas dígitos (4 a 20).');
+        }
+        ids.add(cgm);
+        if (turma >= 0 && row[turma]) names.add(row[turma]);
+
+        const values = rates.map(v => {
+          if (v === undefined || absent(v)) return null;
+          const rate = decimal(String(v).replace(/\s*%$/, '').trim());
+          if (!(rate >= 0 && rate <= 100)) throw Error('Confira os percentuais de presença ou faltas amparadas.');
+          return rate;
+        });
+        if (values.some(v => v !== null)) records.push({
+          student: stripCode(labelClean),
+          cgm: String(cgm).trim(),
+          overall: values[0], current_week: values[1], previous_week: values[2], excused: values[3]
+        });
+      }
+      if (names.size > 1) throw Error('Exporte os dados de presença de uma turma por vez.');
+      if (!records.length) throw Error('Nenhum percentual foi encontrado.');
+      return { records, sourceClass: [...names][0] };
+    }
+
+    // =========================================================================
+    // 4. ESTADO / EXEMPLOS
+    // =========================================================================
+    const state = { gradeRecords: [], differences: [], presenceData: null };
+
+    const SAMPLES = {
+      bi: `;Matemática;;;;Português;;;
+Aluno - CGM;1º Trimestre;2º Trimestre;3º Trimestre;Total;1º Trimestre;2º Trimestre;3º Trimestre;Total
+Estudante Fictício A - 0000000001;8,5;9,0;8,0;25,5;7,5;8,0;8,5;24,0
+Estudante Fictício B - 0000000002;6,0;5,5;7,0;19,0;6,5;7,0;—;—
+Estudante Fictício C - 0000000003;9,5;9,5;10,0;29,0;9,0;9,5;9,0;27,5`,
+      presence: `Aluno;CGM;Turma;Média Geral de Presença;Semana Atual;Semana Anterior;Faltas Amparadas
+Estudante Fictício A;0000000001;9º Ano A;96,5%;100%;95,0%;0%
+Estudante Fictício B;0000000002;9º Ano A;82,0%;75,0%;80,0%;4,5%
+Estudante Fictício C;0000000003;9º Ano A;98,2%;100%;100%;0%`,
+      simple: `Estudante;Disciplina;Período;Nota;Faltas;Aulas
+Estudante Fictício A;História;1º Trimestre;8,0;2;40
+Estudante Fictício A;História;2º Trimestre;8,5;0;40
+Estudante Fictício B;História;1º Trimestre;6,5;8;40`
+    };
+
+    // =========================================================================
+    // 5. UI / ARQUIVOS
+    // =========================================================================
+    const rawInput = document.getElementById('rawInput');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const fileUpload = document.getElementById('fileUpload');
+    const fileNameDisplay = document.getElementById('fileNameDisplay');
+    const fileLoadingBadge = document.getElementById('fileLoadingBadge');
+
+    let pdfLibrary;
+    async function loadPdfLibrary() {
+      if (!pdfLibrary) {
+        pdfLibrary = await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');
+        pdfLibrary.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
+      }
+      return pdfLibrary;
+    }
+
+    async function extractTextFromPDF(arrayBuffer) {
+      const library = await loadPdfLibrary();
+      const pdf = await library.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
+      const allLines = [];
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const content = await page.getTextContent();
+        const items = content.items
+          .filter(item => item.str && item.str.trim())
+          .map(item => ({ text: item.str.trim(), x: item.transform[4], y: item.transform[5] }));
+        items.sort((a, b) => Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x);
+        const rows = [];
+        for (const item of items) {
+          const lastRow = rows[rows.length - 1];
+          if (lastRow && Math.abs(lastRow.y - item.y) <= 4) lastRow.cells.push(item);
+          else rows.push({ y: item.y, cells: [item] });
+        }
+        for (const row of rows) {
+          row.cells.sort((a, b) => a.x - b.x);
+          allLines.push(row.cells.map(c => c.text).join('\t'));
+        }
+      }
+      return allLines.join('\n');
+    }
+
+    fileUpload.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      fileNameDisplay.textContent = file.name;
+      feedbackBox.classList.add('hidden');
+      try {
+        if (file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf') {
+          fileLoadingBadge.classList.remove('hidden');
+          const buffer = await file.arrayBuffer();
+          const extracted = await extractTextFromPDF(buffer);
+          if (!extracted.trim()) throw Error('Não foi possível extrair texto selecionável deste PDF.');
+          if (extracted.includes('\uFFFD')) throw Error('O PDF contém caracteres ilegíveis. Tente exportar como CSV.');
+          rawInput.value = extracted;
+          showFeedback(`PDF "${file.name}" extraído! Confira a prévia e clique no botão de importação correspondente.`);
+        } else {
+          const buffer = await file.arrayBuffer();
+          let text = new TextDecoder('utf-8').decode(buffer);
+          if (text.includes('\uFFFD')) text = new TextDecoder('windows-1252').decode(buffer);
+          rawInput.value = text;
+          showFeedback(`Arquivo "${file.name}" carregado! Clique no botão correspondente abaixo para processar.`);
+        }
+      } catch (err) {
+        showFeedback(err.message, 'error');
+      } finally {
+        fileLoadingBadge.classList.add('hidden');
+        fileUpload.value = '';
+      }
+    });
+
+    function showFeedback(message, type = 'success') {
+      feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+      if (type === 'error') {
+        feedbackBox.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+        feedbackBox.textContent = 'Erro de validação: ' + message;
+      } else {
+        feedbackBox.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+        feedbackBox.textContent = message;
+      }
+    }
+
+
+    function renderCouncil() {
+      const el=id=>document.getElementById(id);
+      const people=new Map();
+      const identity=r=>r.cgm?'CGM:'+r.cgm:'NOME:'+normKey(r.student??r.name);
+      const get=r=>{const k=identity(r);if(!people.has(k))people.set(k,{student:r.student??r.name,cgm:r.cgm??'',grades:[],presence:null});return people.get(k);};
+      for(const r of state.gradeRecords)get(r).grades.push(r);
+      for(const p of state.presenceData?.records??[])get(p).presence=p;
+      const threshold=el('councilGrade').valueAsNumber, freq=el('councilFreq').valueAsNumber, term=Number(el('councilTerm').value);
+      if(!Number.isFinite(threshold)||threshold<0||threshold>10||!Number.isFinite(freq)||freq<0||freq>100){el('councilSummary').textContent='Informe limites válidos.';el('councilRows').replaceChildren();return;}
+      const rows=[...people.values()].map(p=>{
+        const selected=p.grades.filter(r=>!term||trimester(r.term)===term);
+        const subjects=summarize(selected);
+        const valid=subjects.filter(r=>r.status!=='Trimestre duplicado');
+        const low=valid.filter(r=>r.notes.some(n=>Number.isFinite(n)&&n<threshold));
+        const overall=p.presence?.overall??null;
+        const alerts=[];
+        if(low.length)alerts.push('Notas abaixo da referência: '+low.map(r=>r.subject).join(', '));
+        if(Number.isFinite(overall)&&overall<freq)alerts.push('Presença geral abaixo da referência');
+        const pending=[];
+        if(!p.cgm)pending.push('CGM ausente: confirmar identidade');
+        if(!selected.length)pending.push('Sem notas no período');
+        if(!Number.isFinite(overall))pending.push('Sem presença geral vinculada');
+        if(subjects.some(r=>r.status==='Trimestre duplicado'))pending.push('Notas duplicadas ou divergentes');
+        if(state.differences.some(d=>normKey(d.student)===normKey(p.student)))pending.push('Divergência de total BI: conferir identidade e origem');
+        return {...p,subjects,overall,alerts,pending,status:alerts.length?'risk':pending.length?'pending':'regular'};
+      }).filter(p=>normKey(p.student+' '+p.cgm).includes(normKey(el('councilSearch').value))).filter(p=>el('councilFilter').value==='all'||(el('councilFilter').value==='pending'?p.pending.length>0:p.status===el('councilFilter').value));
+      el('councilSummary').textContent=rows.length+' estudante(s) no filtro • '+rows.filter(p=>p.alerts.length).length+' em atenção • '+rows.filter(p=>p.pending.length).length+' com pendências';
+      const fmt=n=>Number.isFinite(n)?n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}):'—';
+      el('councilRows').innerHTML=rows.length?rows.map(p=>'<article class="border rounded-xl p-4 break-inside-avoid"><h3 class="font-bold">'+esc(p.student)+'</h3><p class="text-xs text-slate-600">CGM: '+esc(p.cgm||'Não informado')+' | Presença geral: '+fmt(p.overall)+(Number.isFinite(p.overall)?'%':'')+'</p><p class="text-sm font-semibold mt-2">'+(p.alerts.length?'Em atenção':p.pending.length?'Revisão necessária':'Sem alerta identificado')+'</p><p class="text-sm text-amber-800">'+esc([...p.alerts,...p.pending].join(' • '))+'</p><table class="w-full text-sm mt-2"><thead><tr><th class="text-left">Disciplina</th><th>1º tri</th><th>2º tri</th><th>3º tri</th></tr></thead><tbody>'+p.subjects.map(r=>'<tr><td>'+esc(r.subject)+'</td>'+r.notes.map(n=>'<td class="text-center">'+fmt(n)+'</td>').join('')+'</tr>').join('')+'</tbody></table><label class="block text-sm mt-3">Encaminhamento / registro do conselho<textarea class="block border rounded w-full p-2 council-note" rows="2" placeholder="Registrar intervenção, responsável e prazo"></textarea></label></article>').join(''):'<p class="text-slate-500">Importe notas ou frequência para gerar o relatório, ou ajuste os filtros.</p>';
+    }
+    for(const id of ['councilGrade','councilFreq','councilSearch','councilFilter','councilTerm'])document.getElementById(id).addEventListener('input',renderCouncil);
+    document.getElementById('councilPrint').addEventListener('click',()=>{
+      const panel=document.getElementById('tab-council');
+      const w=window.open('','_blank');
+      if(!w){alert('Permita a abertura da janela de impressão.');return;}
+      const clone=panel.cloneNode(true);
+      const originals=panel.querySelectorAll('input,select,textarea');
+      clone.querySelectorAll('input,select,textarea').forEach((n,i)=>{const span=document.createElement('span');span.textContent=' '+originals[i].value;n.replaceWith(span);});
+      clone.querySelectorAll('button').forEach(n=>n.remove());
+      w.document.title='Relatório de pré-conselho';
+      const style=w.document.createElement('style');style.textContent='body{font:12px Arial;margin:24px}article{border:1px solid #bbb;padding:12px;margin:12px 0;break-inside:avoid}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:5px;text-align:left}label{display:block;margin:6px 0}';w.document.head.append(style);w.document.body.append(w.document.importNode(clone,true));w.print();
+    });
+
+    function renderUI() {
+      renderCouncil();
+      const normalizedForMean = state.gradeRecords.map(r => ({ note: r.grade ?? r.note })).filter(r => Number.isFinite(r.note));
+      const avg = mean(normalizedForMean, 'note');
+      const uniqueStudents = new Set(state.gradeRecords.map(r => r.cgm ? 'CGM:'+r.cgm : 'NOME:'+normKey(r.student ?? r.name)));
+      document.getElementById('statRecords').textContent = state.gradeRecords.length;
+      document.getElementById('statStudents').textContent = uniqueStudents.size;
+      document.getElementById('statMeanGrade').textContent = Number.isFinite(avg) ? avg.toFixed(2).replace('.', ',') : '—';
+      document.getElementById('statPresenceCount').textContent = state.presenceData?.records.length ?? 0;
+      document.getElementById('btnExportCsv').disabled = state.gradeRecords.length === 0;
+
+      const diffBadge = document.getElementById('diffBadge');
+      const diffList = document.getElementById('diffList');
+      diffBadge.textContent = `${state.differences.length} divergência(s)`;
+      if (state.differences.length > 0) {
+        diffBadge.className = 'px-2 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800 font-semibold';
+        // FIX: escapar valores
+        diffList.innerHTML = state.differences.map(d => `
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+            <strong>${esc(d.student)}</strong> (${esc(d.subject)}): Soma calculada = <strong>${d.sum.toFixed(1).replace('.', ',')}</strong>, mas Total informado = <strong>${esc(d.total)}</strong>.
+          </div>
+        `).join('');
+      } else {
+        diffBadge.className = 'px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600';
+        diffList.innerHTML = '<p class="text-slate-400 italic">Nenhuma divergência entre a soma dos trimestres e a coluna Total detectada.</p>';
+      }
+
+      const annualRows = summarize(state.gradeRecords).filter(row => normKey(row.student+' '+row.cgm+' '+row.subject).includes(normKey(document.getElementById('studentSearch').value)));
+      const annualBody = document.getElementById('annualTableBody');
+      if (!annualRows.length) {
+        annualBody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400">Importe uma planilha acima para visualizar a consolidação anual.</td></tr>';
+      } else {
+        annualBody.innerHTML = annualRows.map(row => {
+          const fmtNote = n => n === null || !Number.isFinite(n) ? '<span class="text-slate-300">—</span>' : n.toFixed(1).replace('.', ',');
+          const fmtPres = row.presence === null || !Number.isFinite(row.presence) ? '<span class="text-slate-300">—</span>' : row.presence.toFixed(1).replace('.', ',') + '%';
+          const isDup = row.status === 'Trimestre duplicado';
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3 px-3 font-medium text-slate-900">${esc(row.student)}<div class="text-xs text-slate-500">${row.cgm ? 'CGM '+esc(row.cgm) : 'CGM não informado'}</div></td>
+              <td class="py-3 px-3 text-slate-600">${esc(row.subject)}</td>
+              <td class="py-3 px-3 text-center font-mono">${fmtNote(row.notes[0])}</td>
+              <td class="py-3 px-3 text-center font-mono">${fmtNote(row.notes[1])}</td>
+              <td class="py-3 px-3 text-center font-mono">${fmtNote(row.notes[2])}</td>
+              <td class="py-3 px-3 text-center font-bold text-indigo-700 font-mono">${fmtNote(row.sum)}</td>
+              <td class="py-3 px-3 text-center font-semibold text-teal-700">${fmtPres}</td>
+              <td class="py-3 px-3">
+                <span class="inline-block px-2 py-0.5 rounded-md text-xs font-medium ${isDup ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'}">
+                  ${esc(row.status)}
+                </span>
+                <div class="text-[11px] text-slate-400 mt-0.5">${esc(row.method)}</div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const presenceBody = document.getElementById('presenceTableBody');
+      const presenceHeader = document.getElementById('presenceHeaderInfo');
+      if (!state.presenceData) {
+        presenceHeader.textContent = '';
+        presenceBody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Nenhum relatório de presença importado ainda.</td></tr>';
+      } else {
+        presenceHeader.textContent = state.presenceData.sourceClass ? `Turma identificada: ${esc(state.presenceData.sourceClass)}` : '';
+        const fmtPct = v => v === null || !Number.isFinite(v) ? '—' : v.toFixed(1).replace('.', ',') + '%';
+        presenceBody.innerHTML = state.presenceData.records.map(p => `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-3 font-medium text-slate-900">${esc(p.student)}</td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-500">${esc(p.cgm)}</td>
+            <td class="py-3 px-3 text-center font-semibold text-teal-700">${fmtPct(p.overall)}</td>
+            <td class="py-3 px-3 text-center">${fmtPct(p.current_week)}</td>
+            <td class="py-3 px-3 text-center">${fmtPct(p.previous_week)}</td>
+            <td class="py-3 px-3 text-center text-slate-500">${fmtPct(p.excused)}</td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('rawJsonOutput').textContent = JSON.stringify({
+        gradeRecords: state.gradeRecords, differences: state.differences, presenceData: state.presenceData
+      }, null, 2);
+    }
+
+    document.querySelectorAll('.sample-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        rawInput.value = SAMPLES[btn.dataset.sample];
+        feedbackBox.classList.add('hidden');
+      });
+    });
+
+    document.getElementById('btnParseBI').addEventListener('click', () => {
+      try {
+        const res = readBI(rawInput.value, state.gradeRecords);
+        const signature = r => JSON.stringify([r.cgm ? 'CGM:'+r.cgm : 'NOME:'+normKey(r.student ?? r.name),normKey(r.subject ?? r.group),trimester(r.term),r.grade ?? r.note,r.attendance ?? r.rate ?? null,r.absences ?? null,r.lessons ?? null]);
+        const known = new Set(state.gradeRecords.map(signature));
+        const added = res.records.filter(r => {const k=signature(r);if(known.has(k))return false;known.add(k);return true;});
+        state.gradeRecords.push(...added);
+        state.differences = [...new Map([...state.differences,...res.differences].map(d=>[JSON.stringify(d),d])).values()];
+        renderUI();
+        showFeedback(`Matriz BI importada: ${added.length} novas notas de ${res.students} estudante(s) em ${res.subjects} disciplina(s).`);
+      } catch (err) { showFeedback(err.message, 'error'); }
+    });
+
+    document.getElementById('btnParsePresence').addEventListener('click', () => {
+      try {
+        const res = readPresence(rawInput.value);
+        if (!res) throw Error('Cabeçalho de presença (CGM e Média Geral de Presença) não encontrado.');
+        state.presenceData = res;
+        renderUI();
+        showFeedback(`Relatório de presença importado: ${res.records.length} estudante(s) carregado(s).`);
+        document.querySelector('[data-tab="presence"]').click();
+      } catch (err) { showFeedback(err.message, 'error'); }
+    });
+
+    document.getElementById('btnParseSimple').addEventListener('click', () => {
+      try {
+        const rows = parseSimple(rawInput.value);
+        state.gradeRecords.push(...rows);
+        // FIX: limpar diferenças antigas quando o modelo não é BI
+        // Preserva divergências de importações anteriores.
+        renderUI();
+        showFeedback(`Tabela simples importada: ${rows.length} registro(s) adicionado(s) à consolidação.`);
+      } catch (err) { showFeedback(err.message, 'error'); }
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      try {
+        const csvContent = exportCsv(state.gradeRecords);
+        const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'consolidado_escolar.csv';
+        link.click();
+        URL.revokeObjectURL(url);
+        showFeedback('Arquivo CSV exportado com sucesso.');
+      } catch (err) { showFeedback(err.message, 'error'); }
+    });
+
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+      state.gradeRecords = [];
+      state.differences = [];
+      state.presenceData = null;
+      rawInput.value = '';
+      fileNameDisplay.textContent = 'Nenhum arquivo selecionado (.csv, .tsv, .txt ou .pdf)';
+      feedbackBox.classList.add('hidden');
+      renderUI();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('border-indigo-600', 'text-indigo-600', 'bg-white');
+          b.classList.add('border-transparent', 'text-slate-500');
+        });
+        btn.classList.add('border-indigo-600', 'text-indigo-600', 'bg-white');
+        btn.classList.remove('border-transparent', 'text-slate-500');
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+      });
+    });
+
+    document.getElementById('studentSearch').addEventListener('input', renderUI);
+    rawInput.value = '';
+    renderUI();
+  </script>
+</body>
+</html>
