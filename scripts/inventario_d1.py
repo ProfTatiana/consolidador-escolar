@@ -25,22 +25,23 @@ except urllib.error.HTTPError as exc:
 if not payload.get("success") or not payload["result"][0].get("success"):
     raise SystemExit("Consulta remota nao confirmada.")
 remote = {(r["type"],r["name"]):r["sql"] for r in payload["result"][0]["results"]}
+import re
+def tokens(s):
+    return re.findall(r"'(?:''|[^'])*'|\x22(?:\x22\x22|[^\x22])*\x22|[A-Za-z_][A-Za-z_0-9]*|[0-9]+(?:\.[0-9]+)?|<=|>=|<>|!=|==|\|\||[^\s]", s)
+def canonical(s):
+    return tuple(t if t.startswith(("'", '"')) else t.lower() for t in tokens(s.rstrip().rstrip(";")))
 root = Path(__file__).resolve().parents[1]
 with sqlite3.connect(":memory:") as db:
     db.execute("PRAGMA foreign_keys=ON")
-    previous = set()
-    for path in sorted((root/"migrations").glob("*.sql")):
+    for path in sorted((root/"migrations").glob("000[1-6]_*.sql")):
         db.executescript(path.read_text(encoding="utf-8"))
-        current = {(t,n):s for t,n,_,s in db.execute(sql)}
-        added = set(current)-previous
-        missing = added-remote.keys()
-        print(path.name, "objetos presentes:", len(added)-len(missing), "/",len(added))
-        for t,n in sorted(missing):
-            print("  AUSENTE:",t,n)
-        previous = set(current)
-    for t,n in sorted(set(remote)-set(current)):
-        print("EXTRA:",t,n)
-    for key in sorted(set(remote)&set(current)):
-        if remote[key] != current[key]:
-            print("DDL textual diferente (revisar, pode ser formatacao):",*key)
-print("Inventario apenas; nenhuma migracao registrada ou aplicada.")
+    expected = {(t,n):s for t,n,_,s in db.execute(sql)}
+missing = expected.keys()-remote.keys()
+extra = remote.keys()-expected.keys()
+different = [k for k in expected.keys() & remote.keys() if canonical(expected[k]) != canonical(remote[k])]
+for label, keys in (("AUSENTE",missing),("EXTRA",extra),("DDL DIVERGENTE",different)):
+    for k in sorted(keys): print(label,*k)
+print("Objetos esperados:",len(expected),"equivalentes por tokens:",len(expected)-len(missing)-len(different))
+if missing or extra or different:
+    raise SystemExit("Reconciliacao bloqueada: revisar diferencas.")
+print("BASE 0001-0006 conferida por tokens SQL; nenhuma escrita realizada.")
