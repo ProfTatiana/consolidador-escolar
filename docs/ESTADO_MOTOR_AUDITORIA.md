@@ -1,0 +1,2 @@
+# Motor de auditoria
+17 códigos com lógica inicial conservadora, 32 testes definidos. Dados normalizados de entrada ainda dependem de importador e validação de cobertura, vínculo e origem. Todas as regras são propostas, sem classificação automática de infração. R07 depende de evidência de retomada, não inferência por IA; R09 identifica apenas expressões isoladas. R04 e R05 precisam de validação de correspondência e período. Sem integração com D1 ou Pages nesta alteração. Execução dos testes deve ser confirmada.
