@@ -1,0 +1,2 @@
+# Recuperação antes da migração
+O workflow consulta o bookmark atual pela API Time Travel antes da primeira escrita e registra o identificador e horário UTC no log. Se a consulta falhar, interrompe a implantação. O bookmark não é um backup independente e expira conforme a janela de retenção (7 dias no plano gratuito). Não há restauração automática. Não executar outras escritas simultaneamente. A restauração exige decisão explícita e pode sobrescrever alterações posteriores. Referência: https://developers.cloudflare.com/d1/reference/time-travel/ . Teste remoto pendente.

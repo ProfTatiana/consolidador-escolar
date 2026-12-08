@@ -53,6 +53,21 @@ if state==final:
 if state!=base:
     raise SystemExit("Estrutura nao corresponde exatamente a base original; nenhuma escrita iniciada.")
 print("Base 0001-0006 conferida novamente.")
+# Obtain recovery point before the first write; fail closed.
+req = urllib.request.Request(url.rsplit("/",1)[0]+"/time_travel/bookmark", headers={"Authorization":f"Bearer {token}"})
+try:
+    with urllib.request.urlopen(req,timeout=30) as response:
+        recovery=json.load(response)
+except (urllib.error.URLError, ValueError):
+    raise SystemExit("Ponto de recuperacao indisponivel; nenhuma escrita iniciada.")
+bookmark=(recovery.get("result") or {}).get("bookmark")
+if not recovery.get("success") or not isinstance(bookmark,str) or not bookmark.strip():
+    raise SystemExit("Bookmark nao confirmado; nenhuma escrita iniciada.")
+from datetime import datetime, timezone
+print("Ponto de recuperacao anterior a migracao:",bookmark,datetime.now(timezone.utc).isoformat(),flush=True)
+# Recheck schema after obtaining recovery point.
+if remote()!=base:
+    raise SystemExit("Estrutura alterada durante preflight; nenhuma escrita iniciada.")
 query(ledger)
 for p in paths[:6]: record(p,"reconciliada")
 if remote()!=baseline: raise SystemExit("Base registrada divergente.")
