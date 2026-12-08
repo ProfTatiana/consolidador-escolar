@@ -52,7 +52,7 @@
               Exemplo Presença (CGM)
             </button>
             <button data-sample="simple" class="sample-btn px-3 py-1.5 text-xs font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-lg border border-amber-200 transition">
-              Exemplo Simples (Aulas/Faltas)
+              Exemplo Simples (Nota/Frequência)
             </button>
           </div>
         </div>
@@ -140,7 +140,7 @@
               <th class="py-3 px-3 text-center">2º Tri</th>
               <th class="py-3 px-3 text-center">3º Tri</th>
               <th class="py-3 px-3 text-center">Soma</th>
-              <th class="py-3 px-3 text-center">Freq. Anual</th>
+              <th class="py-3 px-3 text-center">Frequência oficial (por trimestre)</th>
               <th class="py-3 px-3">Status / Método</th>
             </tr>
           </thead>
@@ -242,6 +242,9 @@
       return values.length ? values.reduce((a, b) => a + b, 0) / values.length : NaN;
     };
 
+    // REQUISITOS: o sistema NÃO recalcula percentuais de frequência oficiais (SEED).
+    // A frequência é lida como informada (coluna "Frequência") e exibida sem conversão,
+    // média ou ponderação.
     function parseSimple(text) {
       const lines = readTable(text);
       const normalize = s => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().toLowerCase();
@@ -254,28 +257,22 @@
         ['frequencia', 'frequencia (%)', 'presenca', '% frequencia']
       ];
       const cols = aliases.map(names => heads.findIndex(h => names.includes(h)));
-      const absCol = heads.indexOf('faltas');
-      const lessonsCol = heads.findIndex(h => ['aulas', 'total de aulas', 'atendimentos'].includes(h));
 
-      if (cols.slice(0, 4).includes(-1) || (cols[4] === -1 && (absCol === -1 || lessonsCol === -1)))
-        throw Error('Use Estudante, Turma/Disciplina, Período, Nota e Frequência ou as colunas Faltas e Aulas.');
+      if (cols.includes(-1))
+        throw Error('Use as colunas Estudante, Turma/Disciplina, Período, Nota e Frequência (percentual oficial).');
       if (!lines.length) throw Error('Inclua pelo menos um registro.');
 
       const number = value => value ? Number(value.replace(/\s*%$/, '').replace(',', '.')) : NaN;
       return lines.map((row, i) => {
         const [name, group, term, grade, attendance] = cols.map(c => row[c]);
-        const note = number(grade), withCounts = Boolean(row[absCol] || row[lessonsCol]);
-        const absences = withCounts ? number(row[absCol]) : null, lessons = withCounts ? number(row[lessonsCol]) : null;
+        const note = number(grade), rate = number(attendance);
         // FIX: rejeitar período que não seja trimestre válido (senão summarize o descarta silenciosamente)
         if (!trimester(term))
           throw Error('Período inválido no registro ' + (i + 1) + ': use 1º/2º/3º Trimestre.');
-        if (withCounts && (!Number.isSafeInteger(absences) || !Number.isSafeInteger(lessons) || lessons < 1 || absences < 0 || absences > lessons))
-          throw Error('Confira Faltas e Aulas no registro ' + (i + 1) + '.');
-        const rate = withCounts ? 100 * (lessons - absences) / lessons : number(attendance);
         if (row.length !== heads.length || !name || !group || !(note >= 0 && note <= 10) || !(rate >= 0 && rate <= 100)) {
           throw Error('Confira as colunas e os valores do registro ' + (i + 1) + '.');
         }
-        return { name, student: name, group, subject: group, term, note, grade: note, rate, attendance: rate, absences, lessons };
+        return { name, student: name, group, subject: group, term, note, grade: note, rate, attendance: rate };
       });
     }
 
@@ -322,22 +319,15 @@
       return [...groups.values()].map(({ student, subject, terms }) => {
         const duplicate = terms.some(t => t.length > 1);
         const notes = terms.map(t => t.length === 1 ? t[0].grade : null);
-        const unique = terms.filter(t => t.length === 1).flat();
-        const withCounts = unique.filter(r => r.lessons > 0 && Number.isInteger(r.absences));
-        const lessons = withCounts.reduce((sum, r) => sum + r.lessons, 0);
-        const absences = withCounts.reduce((sum, r) => sum + r.absences, 0);
-        const weighted = unique.length > 0 && unique.length === withCounts.length;
-        const reported = unique.filter(r => Number.isFinite(r.attendance));
-        const presence = duplicate ? null : weighted ? 100 * (lessons - absences) / lessons :
-          reported.length ? reported.reduce((sum, r) => sum + r.attendance, 0) / reported.length : null;
+        // Frequência oficial: exibida exatamente como informada em cada trimestre,
+        // sem recálculo, média ou ponderação (REQUISITOS).
+        const attendance = terms.map(t => t.length === 1 && Number.isFinite(t[0].attendance) ? t[0].attendance : null);
+        const uniqueTerms = terms.filter(t => t.length === 1).length;
         return {
-          student, subject, notes,
+          student, subject, notes, attendance,
           sum: duplicate ? null : notes.reduce((sum, n) => sum + (Number.isFinite(n) ? n : 0), 0),
-          absences: duplicate || !lessons ? null : absences,
-          lessons: duplicate || !lessons ? null : lessons,
-          presence,
-          status: duplicate ? 'Trimestre duplicado' : unique.length + ' de 3 trimestres',
-          method: duplicate ? 'Revisar duplicidade' : weighted ? 'Ponderada por aulas' : !reported.length ? 'Sem dados de presença' : reported.length < unique.length ? 'Estimativa com frequência parcial' : 'Média simples estimada'
+          status: duplicate ? 'Trimestre duplicado' : uniqueTerms + ' de 3 trimestres',
+          method: duplicate ? 'Revisar duplicidade' : 'Frequência oficial exibida sem recálculo'
         };
       });
     }
@@ -489,10 +479,10 @@ Estudante Fictício C - 0000000003;9,5;9,5;10,0;29,0;9,0;9,5;9,0;27,5`,
 Estudante Fictício A;0000000001;9º Ano A;96,5%;100%;95,0%;0%
 Estudante Fictício B;0000000002;9º Ano A;82,0%;75,0%;80,0%;4,5%
 Estudante Fictício C;0000000003;9º Ano A;98,2%;100%;100%;0%`,
-      simple: `Estudante;Disciplina;Período;Nota;Faltas;Aulas
-Estudante Fictício A;História;1º Trimestre;8,0;2;40
-Estudante Fictício A;História;2º Trimestre;8,5;0;40
-Estudante Fictício B;História;1º Trimestre;6,5;8;40`
+      simple: `Estudante;Disciplina;Período;Nota;Frequência
+Estudante Fictício A;História;1º Trimestre;8,0;95,0%
+Estudante Fictício A;História;2º Trimestre;8,5;100%
+Estudante Fictício B;História;1º Trimestre;6,5;80,0%`
     };
 
     // =========================================================================
@@ -611,7 +601,9 @@ Estudante Fictício B;História;1º Trimestre;6,5;8;40`
       } else {
         annualBody.innerHTML = annualRows.map(row => {
           const fmtNote = n => n === null || !Number.isFinite(n) ? '<span class="text-slate-300">—</span>' : n.toFixed(1).replace('.', ',');
-          const fmtPres = row.presence === null || !Number.isFinite(row.presence) ? '<span class="text-slate-300">—</span>' : row.presence.toFixed(1).replace('.', ',') + '%';
+          // Frequência oficial exibida como informada, trimestre a trimestre (sem recálculo).
+          const fmtAtt = v => v === null || !Number.isFinite(v) ? '—' : v.toFixed(1).replace('.', ',') + '%';
+          const attText = row.attendance.map((v, i) => (i + 1) + 'º ' + fmtAtt(v)).join(' · ');
           const isDup = row.status === 'Trimestre duplicado';
           return `
             <tr class="hover:bg-slate-50/80 transition">
@@ -621,7 +613,7 @@ Estudante Fictício B;História;1º Trimestre;6,5;8;40`
               <td class="py-3 px-3 text-center font-mono">${fmtNote(row.notes[1])}</td>
               <td class="py-3 px-3 text-center font-mono">${fmtNote(row.notes[2])}</td>
               <td class="py-3 px-3 text-center font-bold text-indigo-700 font-mono">${fmtNote(row.sum)}</td>
-              <td class="py-3 px-3 text-center font-semibold text-teal-700">${fmtPres}</td>
+              <td class="py-3 px-3 text-center text-xs font-semibold text-teal-700">${esc(attText)}</td>
               <td class="py-3 px-3">
                 <span class="inline-block px-2 py-0.5 rounded-md text-xs font-medium ${isDup ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'}">
                   ${esc(row.status)}
