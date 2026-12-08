@@ -1,0 +1,17 @@
+name: Auditoria - Testes do motor
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/auditoria.js'
+      - 'tests/auditoria.test.js'
+      - '.github/workflows/auditoria-testes.yml'
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: node --test tests/auditoria.test.js

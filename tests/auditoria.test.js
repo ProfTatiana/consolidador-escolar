@@ -1,0 +1,12 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {avaliar} from '../src/auditoria.js';
+const c=(r,d)=>avaliar(r,d).classificacao;
+test('transferido excluído',()=>assert.equal(c('R01',{transferido:true}),'nao_aplicavel'));
+test('ingresso encaminhado',()=>assert.equal(c('R01',{ingressoDuranteAno:true}),'conferir'));
+test('nota zero preservada',()=>assert.equal(c('R01',{nota:0,aplicada:true,matriculado:true,transferido:false,remanejado:false,semChamada:false,recuperacaoNotaMaxima:false,ingressoDuranteAno:false}),'regular'));
+test('datas coincidentes',()=>assert.equal(c('R06',{datas:['2026-10-01','2026-10-01']}),'conferir'));
+test('planejamento aceito',()=>assert.equal(c('R08',{aulaDada:true,planejamento:'12'}),'regular'));
+test('frequência ausente',()=>assert.equal(c('R13',{fonteOficial:true,percentual:null}),'sem_dados'));
+test('frequência oficial baixa',()=>assert.equal(c('R13',{fonteOficial:true,percentual:73.5}),'conferir'));
+test('trimestre aberto',()=>assert.equal(c('R16',{encerrado:false}),'nao_aplicavel'));
+test('soma incompleta',()=>assert.equal(c('R17',{fonteOficial:true,totais:[6,6,null]}),'sem_dados'));
+test('soma abaixo de 18',()=>assert.equal(c('R17',{fonteOficial:true,totais:[5,5,6]}),'conferir'));
